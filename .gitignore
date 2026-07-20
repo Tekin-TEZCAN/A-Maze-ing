@@ -1,9 +1,37 @@
+# Python cache
 __pycache__/
-*.pyc
-.mypy_cache/
-.pytest_cache/
+*.py[cod]
+*$py.class
+subject_files/
+
+# Virtual environments
 .venv/
+venv/
+ENV/
+
+# Type checking
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Generated files
+*.whl
+*.tar.gz
+*.egg-info/
 dist/
 build/
-*.egg-info/
+
+# Maze output
 maze.txt
