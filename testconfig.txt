@@ -1,0 +1,12 @@
+# A-Maze-ing Yapılandırma Dosyası
+# Bu dosya, tek bir çözüm yolu olan "Perfect" bir labirent üretir.
+
+WIDTH=20
+HEIGHT=15
+
+# Koordinatlar (x,y) formatında olmalıdır
+ENTRY=0,0
+EXIT=19,14
+
+OUTPUT_FILE=maze.txt
+PERFECT=True
