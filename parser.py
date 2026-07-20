@@ -1,49 +1,85 @@
 import sys
+from typing import Any
 
 
-def ft_list_comprehension(list1,list2):
+Config = dict[str, Any]
+REQUIRED_KEYS = [
+    "WIDTH",
+    "HEIGHT",
+    "ENTRY",
+    "EXIT",
+    "OUTPUT_FILE",
+    "PERFECT",
+]
+
+
+def ft_list_comprehension(list1: list[str], list2: list[str]) -> None:
     set_list1 = set(list1)
     set_list2 = set(list2)
-    if not (set_list1.issubset(set_list2)):
-        print("Error",file=sys.stderr)
-        sys.exit(1)
-    
-def ft_typing_config(config_dictionary):
-    required_keys = ["WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT"]
-    new_list = list(config_dictionary.keys())
-    ft_list_comprehension(required_keys,new_list)
+
+    if set_list1.issubset(set_list2):
+        return
+
+    missing = set_list1 - set_list2
+    print(f"Error: Missing required keys: {missing}", file=sys.stderr)
+    sys.exit(1)
+
+
+def ft_typing_config(config_dictionary: Config) -> None:
+    config_keys = list(config_dictionary.keys())
+    ft_list_comprehension(REQUIRED_KEYS, config_keys)
+
     try:
-        for i in new_list:
-            if i in ["WIDTH", "HEIGHT"]:
-                config_dictionary[i] = int(config_dictionary[i])
-            elif i in ["ENTRY", "EXIT"]:
-                a = config_dictionary[i].split(",")
-                config_dictionary[i] = (int(a[0]), int(a[1]))
-            elif i in ["WIN_WIDTH","WIN_HEIGHT"]:
-                config_dictionary[i] = int(config_dictionary[i])
-            elif i == "PERFECT":
-                if config_dictionary[i] == "True":
-                    config_dictionary[i] = True
+        for key in config_keys:
+            if key in ("WIDTH", "HEIGHT"):
+                config_dictionary[key] = int(config_dictionary[key])
+
+            elif key in ("ENTRY", "EXIT"):
+                coordinates = config_dictionary[key].split(",")
+                config_dictionary[key] = (
+                    int(coordinates[0]),
+                    int(coordinates[1]),
+                )
+
+            elif key == "PERFECT":
+                if config_dictionary[key] == "True":
+                    config_dictionary[key] = True
                 else:
-                    config_dictionary[i] = False
-    except Exception as e:
-        print(f"Error parsing values: {e}", file=sys.stderr)
+                    config_dictionary[key] = False
+
+    except Exception as error:
+        print(f"Error parsing values: {error}", file=sys.stderr)
         sys.exit(1)
 
-def ft_parser(file_name) -> dict:
 
+def ft_parser(file_name: str) -> Config:
     try:
-        with open(file_name,"r") as file:
+        with open(file_name, "r", encoding="utf-8") as file:
             content = file.read()
+
         configs = content.splitlines()
-        config_dictionary = {}
-        for i in configs:
-            i = i.strip()
-            if len(i) == 0 or i.startswith("#"):
+        config_dictionary: Config = {}
+
+        for line in configs:
+            line = line.strip()
+
+            if not line or line.startswith("#"):
                 continue
-            a = i.split("=")
-            config_dictionary.update({a[0]:a[1]})
-    except Exception as e:
-        print(f"There is an error: {e}")
+
+            key, value = line.split("=", maxsplit=1)
+            config_dictionary[key] = value
+
+    except FileNotFoundError:
+        print(
+            f"Error: Configuration file '{file_name}' not found",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    except Exception as error:
+        print(f"Error reading configuration: {error}", file=sys.stderr)
+        sys.exit(1)
+
     ft_typing_config(config_dictionary)
+
     return config_dictionary

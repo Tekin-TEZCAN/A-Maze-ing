@@ -1,18 +1,25 @@
 import sys
-from create_window import ft_create_window
-from parser import ft_parser
+from typing import Any
 
-def maze_generator(width, height,mlx):
-    pass
+from parser import ft_parser
+from terminal_display import display_maze
+
+
+def maze_generator(width: int, height: int, display: Any) -> None:
+    del width, height, display
+
 
 def main() -> None:
-    ft_create_window()
-    
-if __name__ == "__main__":
-    argv = sys.argv
-    if len(argv) != 2:
-        print("Usage: python3 a_maze_ing.py <config_file.txt>",file=sys.stderr)
+    if len(sys.argv) != 2:
+        print(
+            "Usage: python3 a_maze_ing.py <config_file.txt>",
+            file=sys.stderr,
+        )
         sys.exit(1)
-    config = ft_parser(argv[1])
-    ft_create_window(config)
-    
+
+    config = ft_parser(sys.argv[1])
+    display_maze(config)
+
+
+if __name__ == "__main__":
+    main()
