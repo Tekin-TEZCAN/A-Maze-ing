@@ -32,6 +32,7 @@ test:
 		--warn-unused-ignores \
 		--ignore-missing-imports \
 		--disallow-untyped-defs \
-		--check-untyped-defs
+		--check-untyped-defs \
+		--exclude=.venv 
 	$(PYTHON) -m mypy . --strict
 

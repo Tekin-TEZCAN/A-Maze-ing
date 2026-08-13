@@ -1,4 +1,5 @@
 from typing import Any
+from random import randint,choice
 
 
 Config = dict[str, Any]
@@ -35,6 +36,8 @@ def get_forty_two_cells(width: int, height: int) -> set[Coordinate]:
 
 def create_closed_grid(width: int, height: int) -> list[list[int]]:
     return [[15 for _ in range(width)] for _ in range(height)]
+
+
 
 
 def render_ascii(
@@ -104,4 +107,4 @@ def display_maze(config: Config) -> None:
     )
 
     print(maze_text)
-    print("\nE: Entry, X: Exit, ###: Closed 42 cell")
+    print("\nE: Entry,\nX: Exit,\n###: Closed 42 cell")
