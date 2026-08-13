@@ -102,7 +102,7 @@ class Maze:
         return "\n".join(lines)
 
 
-    def around_vertex(self,cell:Cell):
+    def ft_around_vertex(self,cell:Cell):
         neighbours = []
         if 0 < cell.x:
             neighbours.append((cell.x - 1,cell.y))
@@ -114,7 +114,7 @@ class Maze:
             neighbours.append((cell.x,cell.y + 1))
         return neighbours
 
-    def check_visited(self,lst:list):
+    def ft_check_visited(self,lst:list):
         not_visited = []
         for i in lst:
             if self.grid[i[1]][i[0]].is_visited == False:
@@ -122,7 +122,7 @@ class Maze:
         return not_visited
 
 
-    def wall_breaker(self,current_cell:Cell, next_cell:Cell):
+    def ft_wall_breaker(self,current_cell:Cell, next_cell:Cell):
         breaker_dict = {(1,0):(2,8),(-1,0):(8,2),
                         (0,1):(4,1),(0,-1):(1,4)}
         diff_y = next_cell.y - current_cell.y
@@ -133,7 +133,7 @@ class Maze:
 
 
 
-    def dfs_alg(self):
+    def ft_dfs_alg(self):
         start_x = randint(0,self.width - 1)
         start_y = randint(0,self.height - 1)
         
@@ -143,17 +143,29 @@ class Maze:
         stack.append(start_cell)
         while stack:
             current_point = stack[-1]
-            neighbours = self.around_vertex(current_point)
-            neighbours = self.check_visited(neighbours)
+            neighbours = self.ft_around_vertex(current_point)
+            neighbours = self.ft_check_visited(neighbours)
             if neighbours:
                 next_x, next_y = choice(neighbours)
                 next_point = self.grid[next_y][next_x]
                 stack.append(next_point)
                 next_point.is_visited = True
-                self.wall_breaker(current_point,next_point)
+                self.ft_wall_breaker(current_point,next_point)
             else:
                 stack.pop()
 
+
+    def ft_output_file(self):
+        empty_str = ""
+        with open(self.output_file,"w") as file:
+            for i in range(self.height):
+                for j in range(self.width):
+                    empty_str += f"{self.grid[i][j].walls:x}"
+                empty_str += "\n"
+            file.write(empty_str)
+            file.write("\n\n")
+            file.write(str(self.entry) + "  # entry (x,y)\n")
+            file.write(str(self.exit) + "   # exit (x,y)\n")
 
 
 
@@ -161,11 +173,13 @@ class Maze:
 
 
     def display_maze(self) -> None:
-        self.dfs_alg()
+        self.ft_dfs_alg()
         maze_text = self.render_ascii()
 
         print(maze_text)
         print("\nE: Entry,\nX: Exit,\n###: Closed 42 cell")
+        print("=== A-Maze-ing ===\n")
+        
 
 
 
@@ -175,6 +189,8 @@ class Maze:
 if __name__ == "__main__":
     maze = Maze(20,20,(0,0),(19,14),"maze.txt",True)
     grid = maze.grid
+    maze.ft_dfs_alg()
+    maze.ft_output_file()
     maze.display_maze()
 
 
