@@ -50,6 +50,12 @@ class Maze:
             for x, y in FORTY_TWO_COORDINATES
         }
 
+    def ft_seperate_forty_two_cells(self):
+        forty_two_cells = list(self.get_forty_two_cells())
+        for i in forty_two_cells:
+            self.grid[i[1]][i[0]].is_visited = True
+            
+
     def ft_create_closed_grid(self):
         return [[Cell(i,j,15) for i in range(self.width)] for j in range(self.height)]
 
@@ -136,6 +142,11 @@ class Maze:
     def ft_dfs_alg(self):
         start_x = randint(0,self.width - 1)
         start_y = randint(0,self.height - 1)
+        self.ft_seperate_forty_two_cells()
+
+        while self.grid[start_y][start_x].is_visited:
+            start_x = randint(0,self.width - 1)
+            start_y = randint(0,self.height - 1)
         
         stack = []
         start_cell = self.grid[start_y][start_x]
@@ -179,7 +190,7 @@ class Maze:
         print(maze_text)
         print("\nE: Entry,\nX: Exit,\n###: Closed 42 cell")
         print("=== A-Maze-ing ===\n")
-        
+
 
 
 
@@ -187,9 +198,8 @@ class Maze:
 
 
 if __name__ == "__main__":
-    maze = Maze(20,20,(0,0),(19,14),"maze.txt",True)
+    maze = Maze(5,5,(0,0),(19,14),"maze.txt",True)
     grid = maze.grid
-    maze.ft_dfs_alg()
     maze.ft_output_file()
     maze.display_maze()
 

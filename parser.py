@@ -52,6 +52,15 @@ def ft_typing_config(config_dictionary: Config) -> None:
         sys.exit(1)
 
 
+def ft_check_entry_and_exit(width,height,entry,exit):
+    if entry[0] > width or entry[1] > height:
+        print("Entry point not in the maze",file=sys.stderr)
+        sys.exit(1)
+    if exit[0] > width or exit[1] > height:
+        print("Exit point not in the maze",file=sys.stderr)
+        sys.exit(1)
+
+
 def ft_parser(file_name: str) -> Config:
     try:
         with open(file_name, "r", encoding="utf-8") as file:
