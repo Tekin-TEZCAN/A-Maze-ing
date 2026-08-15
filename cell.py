@@ -1,5 +1,7 @@
 from typing import Any
 from random import randint,choice
+import sys
+import parser
 
 
 Config = dict[str, Any]
@@ -107,7 +109,6 @@ class Maze:
 
         return "\n".join(lines)
 
-
     def ft_around_vertex(self,cell:Cell):
         neighbours = []
         if 0 < cell.x:
@@ -137,8 +138,6 @@ class Maze:
         current_cell.walls = current_cell.walls & ~wall_break[0]
         next_cell.walls = next_cell.walls & ~wall_break[1]
 
-
-
     def ft_dfs_alg(self):
         start_x = randint(0,self.width - 1)
         start_y = randint(0,self.height - 1)
@@ -165,6 +164,41 @@ class Maze:
             else:
                 stack.pop()
 
+    def choosing_closed_walls_for_braidmaze(self,current_cell,around_vertex):
+        closed_walls = []
+        forty_two = self.get_forty_two_cells()
+        breaker_dict = {(1,0):(2,8),(-1,0):(8,2),
+                                (0,1):(4,1),(0,-1):(1,4)}
+        for x,y in around_vertex:
+            if (x,y) not in forty_two:
+                diff_x = x - current_cell.x
+                diff_y = y - current_cell.y
+                wall_break = breaker_dict[(diff_x,diff_y)]
+                if current_cell.walls & wall_break[0]:
+                    closed_walls.append((x,y))
+        return closed_walls
+
+
+
+    def ft_braidmaze_algorithm(self):
+        self.ft_dfs_alg()
+        one_open_wall_list = [7,11,13,14]
+        closed_walls = []
+        for i in range(self.height):
+            for j in range(self.width):
+                current_cell = self.grid[i][j]
+                if current_cell.walls in one_open_wall_list:
+                    around_vertex = self.ft_around_vertex(current_cell)
+                    closed_walls = self.choosing_closed_walls_for_braidmaze(current_cell,around_vertex)
+                    if closed_walls:
+                        x,y = choice(closed_walls)
+                        next_cell = self.grid[y][x]
+                        self.ft_wall_breaker(current_cell,next_cell)
+
+                    
+                    
+
+
 
     def ft_output_file(self):
         empty_str = ""
@@ -179,12 +213,11 @@ class Maze:
             file.write(str(self.exit) + "   # exit (x,y)\n")
 
 
-
-        
-
-
-    def display_maze(self) -> None:
-        self.ft_dfs_alg()
+    def display_maze(self,perfect) -> None:
+        if perfect == True:
+            self.ft_dfs_alg()
+        if perfect == False:
+            self.ft_braidmaze_algorithm()
         maze_text = self.render_ascii()
 
         print(maze_text)
@@ -192,17 +225,19 @@ class Maze:
         print("=== A-Maze-ing ===\n")
 
 
-
-
-
-
-
 if __name__ == "__main__":
-    maze = Maze(5,5,(0,0),(19,14),"maze.txt",True)
+    argv = sys.argv
+    configs = parser.ft_parser(argv[1])
+    width = configs["WIDTH"]
+    height = configs["HEIGHT"]
+    entry = configs["ENTRY"]
+    exit = configs["EXIT"]
+    output_file = configs["OUTPUT_FILE"]
+    perfect = configs["PERFECT"]
+    maze = Maze(width,height,entry,exit,output_file,perfect)
     grid = maze.grid
+    maze.display_maze(False)
     maze.ft_output_file()
-    maze.display_maze()
-
 
 
 
