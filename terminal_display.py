@@ -1,5 +1,4 @@
 from typing import Any
-from random import randint,choice
 
 
 Config = dict[str, Any]
@@ -27,7 +26,6 @@ def get_forty_two_cells(width: int, height: int) -> set[Coordinate]:
 
     start_x = (width - pattern_width) // 2
     start_y = (height - pattern_height) // 2
-
     return {
         (start_x + x, start_y + y)
         for x, y in FORTY_TWO_COORDINATES
@@ -36,8 +34,6 @@ def get_forty_two_cells(width: int, height: int) -> set[Coordinate]:
 
 def create_closed_grid(width: int, height: int) -> list[list[int]]:
     return [[15 for _ in range(width)] for _ in range(height)]
-
-
 
 
 def render_ascii(
@@ -50,15 +46,12 @@ def render_ascii(
         return ""
 
     lines: list[str] = []
-
     for y, row in enumerate(grid):
         north_line: list[str] = []
         cell_line: list[str] = []
-
         for x, walls in enumerate(row):
             north_wall = "---" if walls & 1 else "   "
             west_wall = "|" if walls & 8 else " "
-
             north_line.append(f"+{north_wall}")
             cell_line.append(west_wall)
 
@@ -71,13 +64,11 @@ def render_ascii(
                 content = " X "
             else:
                 content = "   "
-
             cell_line.append(content)
 
         north_line.append("+")
         east_wall = "|" if row[-1] & 2 else " "
         cell_line.append(east_wall)
-
         lines.append("".join(north_line))
         lines.append("".join(cell_line))
 
@@ -87,7 +78,6 @@ def render_ascii(
         south_line.append(f"+{south_wall}")
     south_line.append("+")
     lines.append("".join(south_line))
-
     return "\n".join(lines)
 
 
@@ -99,12 +89,6 @@ def display_maze(config: Config) -> None:
 
     grid = create_closed_grid(width, height)
     forty_two_cells = get_forty_two_cells(width, height)
-    maze_text = render_ascii(
-        grid,
-        entry,
-        exit_point,
-        forty_two_cells,
-    )
-
+    maze_text = render_ascii(grid, entry, exit_point, forty_two_cells)
     print(maze_text)
     print("\nE: Entry,\nX: Exit,\n###: Closed 42 cell")

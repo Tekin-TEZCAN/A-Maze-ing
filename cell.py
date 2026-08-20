@@ -1,6 +1,7 @@
-from typing import Any
-from random import randint,choice
 import sys
+from random import choice, randint
+from typing import Any
+
 import parser
 
 
@@ -20,14 +21,15 @@ FORTY_TWO_COORDINATES: set[Coordinate] = {
 
 
 class Cell:
-    def __init__(self,x,y,walls):
+    def __init__(self, x, y, walls):
         self.x = x
         self.y = y
         self.walls = walls
         self.is_visited = False
 
+
 class Maze:
-    def __init__(self,width,height,entry,exit,output_file,perfect):
+    def __init__(self, width, height, entry, exit, output_file, perfect):
         self.width = width
         self.height = height
         self.entry = entry
@@ -56,13 +58,14 @@ class Maze:
         forty_two_cells = list(self.get_forty_two_cells())
         for i in forty_two_cells:
             self.grid[i[1]][i[0]].is_visited = True
-            
 
     def ft_create_closed_grid(self):
-        return [[Cell(i,j,15) for i in range(self.width)] for j in range(self.height)]
+        return [
+            [Cell(i, j, 15) for i in range(self.width)]
+            for j in range(self.height)
+        ]
 
-    def render_ascii(self
-    ) -> str:
+    def render_ascii(self) -> str:
         if not self.grid or not self.grid[0]:
             return ""
 
@@ -109,44 +112,47 @@ class Maze:
 
         return "\n".join(lines)
 
-    def ft_around_vertex(self,cell:Cell):
+    def ft_around_vertex(self, cell: Cell):
         neighbours = []
         if 0 < cell.x:
-            neighbours.append((cell.x - 1,cell.y))
+            neighbours.append((cell.x - 1, cell.y))
         if cell.x < self.width - 1:
-            neighbours.append((cell.x + 1,cell.y))
+            neighbours.append((cell.x + 1, cell.y))
         if 0 < cell.y:
-            neighbours.append((cell.x , cell.y - 1))
+            neighbours.append((cell.x, cell.y - 1))
         if cell.y < self.height - 1:
-            neighbours.append((cell.x,cell.y + 1))
+            neighbours.append((cell.x, cell.y + 1))
         return neighbours
 
-    def ft_check_visited(self,lst:list):
+    def ft_check_visited(self, lst: list):
         not_visited = []
         for i in lst:
-            if self.grid[i[1]][i[0]].is_visited == False:
+            if not self.grid[i[1]][i[0]].is_visited:
                 not_visited.append(i)
         return not_visited
 
-
-    def ft_wall_breaker(self,current_cell:Cell, next_cell:Cell):
-        breaker_dict = {(1,0):(2,8),(-1,0):(8,2),
-                        (0,1):(4,1),(0,-1):(1,4)}
+    def ft_wall_breaker(self, current_cell: Cell, next_cell: Cell):
+        breaker_dict = {
+            (1, 0): (2, 8),
+            (-1, 0): (8, 2),
+            (0, 1): (4, 1),
+            (0, -1): (1, 4),
+        }
         diff_y = next_cell.y - current_cell.y
         diff_x = next_cell.x - current_cell.x
-        wall_break = breaker_dict[(diff_x,diff_y)]
+        wall_break = breaker_dict[(diff_x, diff_y)]
         current_cell.walls = current_cell.walls & ~wall_break[0]
         next_cell.walls = next_cell.walls & ~wall_break[1]
 
     def ft_dfs_alg(self):
-        start_x = randint(0,self.width - 1)
-        start_y = randint(0,self.height - 1)
+        start_x = randint(0, self.width - 1)
+        start_y = randint(0, self.height - 1)
         self.ft_seperate_forty_two_cells()
 
         while self.grid[start_y][start_x].is_visited:
-            start_x = randint(0,self.width - 1)
-            start_y = randint(0,self.height - 1)
-        
+            start_x = randint(0, self.width - 1)
+            start_y = randint(0, self.height - 1)
+
         stack = []
         start_cell = self.grid[start_y][start_x]
         start_cell.is_visited = True
@@ -160,49 +166,49 @@ class Maze:
                 next_point = self.grid[next_y][next_x]
                 stack.append(next_point)
                 next_point.is_visited = True
-                self.ft_wall_breaker(current_point,next_point)
+                self.ft_wall_breaker(current_point, next_point)
             else:
                 stack.pop()
 
-    def choosing_closed_walls_for_braidmaze(self,current_cell,around_vertex):
+    def choosing_closed_walls_for_braidmaze(self, current_cell, around_vertex):
         closed_walls = []
         forty_two = self.get_forty_two_cells()
-        breaker_dict = {(1,0):(2,8),(-1,0):(8,2),
-                                (0,1):(4,1),(0,-1):(1,4)}
-        for x,y in around_vertex:
-            if (x,y) not in forty_two:
+        breaker_dict = {
+            (1, 0): (2, 8),
+            (-1, 0): (8, 2),
+            (0, 1): (4, 1),
+            (0, -1): (1, 4),
+        }
+        for x, y in around_vertex:
+            if (x, y) not in forty_two:
                 diff_x = x - current_cell.x
                 diff_y = y - current_cell.y
-                wall_break = breaker_dict[(diff_x,diff_y)]
+                wall_break = breaker_dict[(diff_x, diff_y)]
                 if current_cell.walls & wall_break[0]:
-                    closed_walls.append((x,y))
+                    closed_walls.append((x, y))
         return closed_walls
-
-
 
     def ft_braidmaze_algorithm(self):
         self.ft_dfs_alg()
-        one_open_wall_list = [7,11,13,14]
+        one_open_wall_list = [7, 11, 13, 14]
         closed_walls = []
         for i in range(self.height):
             for j in range(self.width):
                 current_cell = self.grid[i][j]
                 if current_cell.walls in one_open_wall_list:
                     around_vertex = self.ft_around_vertex(current_cell)
-                    closed_walls = self.choosing_closed_walls_for_braidmaze(current_cell,around_vertex)
+                    closed_walls = self.choosing_closed_walls_for_braidmaze(
+                        current_cell,
+                        around_vertex,
+                    )
                     if closed_walls:
-                        x,y = choice(closed_walls)
+                        x, y = choice(closed_walls)
                         next_cell = self.grid[y][x]
-                        self.ft_wall_breaker(current_cell,next_cell)
-
-                    
-                    
-
-
+                        self.ft_wall_breaker(current_cell, next_cell)
 
     def ft_output_file(self):
         empty_str = ""
-        with open(self.output_file,"w") as file:
+        with open(self.output_file, "w") as file:
             for i in range(self.height):
                 for j in range(self.width):
                     empty_str += f"{self.grid[i][j].walls:x}"
@@ -212,11 +218,10 @@ class Maze:
             file.write(str(self.entry) + "  # entry (x,y)\n")
             file.write(str(self.exit) + "   # exit (x,y)\n")
 
-
-    def display_maze(self,perfect) -> None:
-        if perfect == True:
+    def display_maze(self, perfect) -> None:
+        if perfect:
             self.ft_dfs_alg()
-        if perfect == False:
+        if not perfect:
             self.ft_braidmaze_algorithm()
         maze_text = self.render_ascii()
 
@@ -234,10 +239,7 @@ if __name__ == "__main__":
     exit = configs["EXIT"]
     output_file = configs["OUTPUT_FILE"]
     perfect = configs["PERFECT"]
-    maze = Maze(width,height,entry,exit,output_file,perfect)
+    maze = Maze(width, height, entry, exit, output_file, perfect)
     grid = maze.grid
     maze.display_maze(False)
     maze.ft_output_file()
-
-
-
