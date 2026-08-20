@@ -1,6 +1,5 @@
 from typing import Any
 
-
 Config = dict[str, Any]
 Coordinate = tuple[int, int]
 

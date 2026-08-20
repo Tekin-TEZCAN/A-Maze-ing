@@ -1,7 +1,6 @@
 import sys
 from typing import Any
 
-
 Config = dict[str, Any]
 Coordinate = tuple[int, int]
 REQUIRED_KEYS = [
@@ -45,7 +44,7 @@ def ft_typing_config(config_dictionary: Config) -> None:
                     config_dictionary[key] = True
                 else:
                     config_dictionary[key] = False
-    except Exception as error:
+    except (AttributeError, IndexError, TypeError, ValueError) as error:
         print(f"Error parsing values: {error}", file=sys.stderr)
         sys.exit(1)
 
@@ -84,7 +83,7 @@ def ft_parser(file_name: str) -> Config:
             file=sys.stderr,
         )
         sys.exit(1)
-    except Exception as error:
+    except (OSError, ValueError) as error:
         print(f"Error reading configuration: {error}", file=sys.stderr)
         sys.exit(1)
 
