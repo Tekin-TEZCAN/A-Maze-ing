@@ -13,6 +13,7 @@ def generate_maze(config: Config) -> Maze:
         exit=config["EXIT"],
         output_file=config["OUTPUT_FILE"],
         perfect=config["PERFECT"],
+        seed=config.get("SEED"),
     )
     maze.display_maze(maze.perfect)
     maze.ft_output_file()

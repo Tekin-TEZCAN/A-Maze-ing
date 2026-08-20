@@ -1,5 +1,5 @@
 import sys
-from random import choice, randint
+from random import Random
 
 import parser
 
@@ -35,6 +35,7 @@ class Maze:
         exit: Coordinate,
         output_file: str,
         perfect: bool,
+        seed: int | None = None,
     ) -> None:
         self.width = width
         self.height = height
@@ -42,6 +43,8 @@ class Maze:
         self.exit = exit
         self.output_file = output_file
         self.perfect = perfect
+        self.seed = seed
+        self.rng = Random(seed)
         self.grid = self.ft_create_closed_grid()
 
     def get_forty_two_cells(self) -> set[Coordinate]:
@@ -155,13 +158,13 @@ class Maze:
         next_cell.walls = next_cell.walls & ~wall_break[1]
 
     def ft_dfs_alg(self) -> None:
-        start_x = randint(0, self.width - 1)
-        start_y = randint(0, self.height - 1)
+        start_x = self.rng.randint(0, self.width - 1)
+        start_y = self.rng.randint(0, self.height - 1)
         self.ft_seperate_forty_two_cells()
 
         while self.grid[start_y][start_x].is_visited:
-            start_x = randint(0, self.width - 1)
-            start_y = randint(0, self.height - 1)
+            start_x = self.rng.randint(0, self.width - 1)
+            start_y = self.rng.randint(0, self.height - 1)
 
         stack: list[Cell] = []
         start_cell = self.grid[start_y][start_x]
@@ -172,7 +175,7 @@ class Maze:
             neighbours = self.ft_around_vertex(current_point)
             neighbours = self.ft_check_visited(neighbours)
             if neighbours:
-                next_x, next_y = choice(neighbours)
+                next_x, next_y = self.rng.choice(neighbours)
                 next_point = self.grid[next_y][next_x]
                 stack.append(next_point)
                 next_point.is_visited = True
@@ -216,7 +219,7 @@ class Maze:
                         around_vertex,
                     )
                     if closed_walls:
-                        x, y = choice(closed_walls)
+                        x, y = self.rng.choice(closed_walls)
                         next_cell = self.grid[y][x]
                         self.ft_wall_breaker(current_cell, next_cell)
 

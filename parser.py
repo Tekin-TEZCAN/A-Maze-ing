@@ -32,7 +32,7 @@ def ft_typing_config(config_dictionary: Config) -> None:
 
     try:
         for key in config_keys:
-            if key in ("WIDTH", "HEIGHT"):
+            if key in ("WIDTH", "HEIGHT", "SEED"):
                 config_dictionary[key] = int(config_dictionary[key])
             elif key in ("ENTRY", "EXIT"):
                 x_text, y_text = config_dictionary[key].split(",")
