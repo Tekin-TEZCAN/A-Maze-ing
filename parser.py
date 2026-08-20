@@ -60,6 +60,17 @@ def ft_typing_config(config_dictionary: Config) -> None:
     if not config_dictionary["OUTPUT_FILE"]:
         print("Error: OUTPUT_FILE cannot be empty", file=sys.stderr)
         sys.exit(1)
+    maximum_loops = (
+        (config_dictionary["WIDTH"] - 1)
+        * (config_dictionary["HEIGHT"] - 1)
+    )
+    if not config_dictionary["PERFECT"] and maximum_loops < 2:
+        print(
+            "Error: maze dimensions cannot provide two loops when "
+            "PERFECT=False",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
 
 def ft_check_entry_and_exit(

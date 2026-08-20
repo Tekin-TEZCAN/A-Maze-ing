@@ -323,6 +323,75 @@ class Maze:
                         x, y = self.rng.choice(closed_walls)
                         next_cell = self.grid[y][x]
                         self.ft_wall_breaker(current_cell, next_cell)
+        self._ensure_minimum_loops(2)
+
+    def _count_independent_loops(self) -> int:
+        """Return the cycle rank of the connected, non-pattern maze graph."""
+        pattern = self.get_forty_two_cells()
+        coordinates = [
+            (x, y)
+            for y in range(self.height)
+            for x in range(self.width)
+            if (x, y) not in pattern
+        ]
+        edges = sum(
+            len(self._open_neighbours(coordinate))
+            for coordinate in coordinates
+        ) // 2
+        return edges - len(coordinates) + 1
+
+    def _has_open_three_by_three(self) -> bool:
+        """Return whether any 3x3 block has every internal wall open."""
+        for start_y in range(self.height - 2):
+            for start_x in range(self.width - 2):
+                horizontal_open = all(
+                    not self.grid[y][x].walls & 2
+                    for y in range(start_y, start_y + 3)
+                    for x in range(start_x, start_x + 2)
+                )
+                vertical_open = all(
+                    not self.grid[y][x].walls & 4
+                    for y in range(start_y, start_y + 2)
+                    for x in range(start_x, start_x + 3)
+                )
+                if horizontal_open and vertical_open:
+                    return True
+        return False
+
+    def _ensure_minimum_loops(self, minimum: int) -> None:
+        """Open safe interior walls until the maze has enough cycles."""
+        if self._count_independent_loops() >= minimum:
+            return
+
+        pattern = self.get_forty_two_cells()
+        candidates: list[tuple[Cell, Cell]] = []
+        for y in range(self.height):
+            for x in range(self.width):
+                if (x, y) in pattern:
+                    continue
+                current = self.grid[y][x]
+                if x + 1 < self.width and (x + 1, y) not in pattern \
+                        and current.walls & 2:
+                    candidates.append((current, self.grid[y][x + 1]))
+                if y + 1 < self.height and (x, y + 1) not in pattern \
+                        and current.walls & 4:
+                    candidates.append((current, self.grid[y + 1][x]))
+        self.rng.shuffle(candidates)
+
+        for current, next_cell in candidates:
+            original_current = current.walls
+            original_next = next_cell.walls
+            self.ft_wall_breaker(current, next_cell)
+            if self._has_open_three_by_three():
+                current.walls = original_current
+                next_cell.walls = original_next
+                continue
+            if self._count_independent_loops() >= minimum:
+                return
+
+        raise ValueError(
+            f"Cannot create {minimum} loops without a 3x3 open area"
+        )
 
     def ft_output_file(self) -> None:
         """Write the hexadecimal grid and shortest-path footer to a file."""
