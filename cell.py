@@ -45,9 +45,15 @@ class Maze:
         self.perfect = perfect
         self.seed = seed
         self.rng = Random(seed)
+        self.forty_two_cells = self._find_forty_two_cells()
         self.grid = self.ft_create_closed_grid()
 
     def get_forty_two_cells(self) -> set[Coordinate]:
+        """Return a copy of the selected closed-cell 42 pattern."""
+        return set(self.forty_two_cells)
+
+    def _find_forty_two_cells(self) -> set[Coordinate]:
+        """Return a centred safe placement for the closed-cell 42 pattern."""
         pattern_width = 7
         pattern_height = 5
 
@@ -55,13 +61,42 @@ class Maze:
             print("Warning: The maze is too small to display the 42 pattern.")
             return set()
 
-        start_x = (self.width - pattern_width) // 2
-        start_y = (self.height - pattern_height) // 2
+        protected = {self.entry, self.exit}
+        if not self.perfect:
+            protected.update({
+                (0, 0),
+                (self.width - 1, 0),
+                (0, self.height - 1),
+                (self.width - 1, self.height - 1),
+                (self.width // 2, self.height // 2),
+            })
 
-        return {
-            (start_x + x, start_y + y)
-            for x, y in FORTY_TWO_COORDINATES
-        }
+        centre_x = (self.width - pattern_width) // 2
+        centre_y = (self.height - pattern_height) // 2
+        starts = [
+            (start_x, start_y)
+            for start_y in range(self.height - pattern_height + 1)
+            for start_x in range(self.width - pattern_width + 1)
+        ]
+        starts.sort(key=lambda point: (
+            abs(point[0] - centre_x) + abs(point[1] - centre_y),
+            point[1],
+            point[0],
+        ))
+
+        for start_x, start_y in starts:
+            pattern = {
+                (start_x + x, start_y + y)
+                for x, y in FORTY_TWO_COORDINATES
+            }
+            if pattern.isdisjoint(protected):
+                return pattern
+
+        print(
+            "Warning: The maze is too small to display the 42 pattern "
+            "without blocking a required corridor."
+        )
+        return set()
 
     def ft_seperate_forty_two_cells(self) -> None:
         forty_two_cells = list(self.get_forty_two_cells())
