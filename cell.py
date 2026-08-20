@@ -1,4 +1,5 @@
 import sys
+from collections import deque
 from random import Random
 
 import parser
@@ -191,6 +192,52 @@ class Maze:
         wall_break = breaker_dict[(diff_x, diff_y)]
         current_cell.walls = current_cell.walls & ~wall_break[0]
         next_cell.walls = next_cell.walls & ~wall_break[1]
+
+    def _open_neighbours(self, coordinate: Coordinate) -> list[Coordinate]:
+        """Return neighbours connected to a coordinate by an open passage."""
+        x, y = coordinate
+        current = self.grid[y][x]
+        wall_pairs: WallBreaks = {
+            (1, 0): (2, 8),
+            (-1, 0): (8, 2),
+            (0, 1): (4, 1),
+            (0, -1): (1, 4),
+        }
+        neighbours: list[Coordinate] = []
+
+        for next_x, next_y in self.ft_around_vertex(current):
+            diff = (next_x - x, next_y - y)
+            current_wall, next_wall = wall_pairs[diff]
+            next_cell = self.grid[next_y][next_x]
+            if not current.walls & current_wall \
+                    and not next_cell.walls & next_wall:
+                neighbours.append((next_x, next_y))
+        return neighbours
+
+    def solve(self) -> list[Coordinate]:
+        """Return a shortest entry-to-exit path using breadth-first search."""
+        parents: dict[Coordinate, Coordinate | None] = {self.entry: None}
+        queue: deque[Coordinate] = deque([self.entry])
+
+        while queue:
+            current = queue.popleft()
+            if current == self.exit:
+                break
+            for neighbour in self._open_neighbours(current):
+                if neighbour not in parents:
+                    parents[neighbour] = current
+                    queue.append(neighbour)
+
+        if self.exit not in parents:
+            raise ValueError("No path exists between ENTRY and EXIT")
+
+        path: list[Coordinate] = []
+        current_path_cell: Coordinate | None = self.exit
+        while current_path_cell is not None:
+            path.append(current_path_cell)
+            current_path_cell = parents[current_path_cell]
+        path.reverse()
+        return path
 
     def ft_dfs_alg(self) -> None:
         start_x = self.rng.randint(0, self.width - 1)
