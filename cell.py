@@ -239,6 +239,25 @@ class Maze:
         path.reverse()
         return path
 
+    def solution_directions(self) -> str:
+        """Return the shortest solution encoded with N, E, S, and W."""
+        direction_letters = {
+            (0, -1): "N",
+            (1, 0): "E",
+            (0, 1): "S",
+            (-1, 0): "W",
+        }
+        path = self.solve()
+        directions: list[str] = []
+
+        for current, next_cell in zip(path, path[1:]):
+            difference = (
+                next_cell[0] - current[0],
+                next_cell[1] - current[1],
+            )
+            directions.append(direction_letters[difference])
+        return "".join(directions)
+
     def ft_dfs_alg(self) -> None:
         start_x = self.rng.randint(0, self.width - 1)
         start_y = self.rng.randint(0, self.height - 1)
@@ -306,16 +325,21 @@ class Maze:
                         self.ft_wall_breaker(current_cell, next_cell)
 
     def ft_output_file(self) -> None:
-        empty_str = ""
-        with open(self.output_file, "w") as file:
-            for i in range(self.height):
-                for j in range(self.width):
-                    empty_str += f"{self.grid[i][j].walls:x}"
-                empty_str += "\n"
-            file.write(empty_str)
-            file.write("\n\n")
-            file.write(str(self.entry) + "  # entry (x,y)\n")
-            file.write(str(self.exit) + "   # exit (x,y)\n")
+        """Write the hexadecimal grid and shortest-path footer to a file."""
+        grid_lines = [
+            "".join(f"{cell.walls:X}" for cell in row)
+            for row in self.grid
+        ]
+        footer = [
+            "",
+            f"{self.entry[0]},{self.entry[1]}",
+            f"{self.exit[0]},{self.exit[1]}",
+            self.solution_directions(),
+        ]
+        content = "\n".join(grid_lines + footer) + "\n"
+
+        with open(self.output_file, "w", encoding="utf-8") as file:
+            file.write(content)
 
     def display_maze(self, perfect: bool) -> None:
         if perfect:
