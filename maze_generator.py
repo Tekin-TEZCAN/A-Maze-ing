@@ -1,12 +1,22 @@
 import sys
-from typing import Any
 
-from parser import ft_parser
-from terminal_display import display_maze
+from cell import Maze
+from parser import Config, ft_parser
 
 
-def maze_generator(width: int, height: int, display: Any) -> None:
-    del width, height, display
+def generate_maze(config: Config) -> Maze:
+    """Create, generate, display, and save a maze from parsed configuration."""
+    maze = Maze(
+        width=config["WIDTH"],
+        height=config["HEIGHT"],
+        entry=config["ENTRY"],
+        exit=config["EXIT"],
+        output_file=config["OUTPUT_FILE"],
+        perfect=config["PERFECT"],
+    )
+    maze.display_maze(maze.perfect)
+    maze.ft_output_file()
+    return maze
 
 
 def main() -> None:
@@ -18,7 +28,7 @@ def main() -> None:
         sys.exit(1)
 
     config = ft_parser(sys.argv[1])
-    display_maze(config)
+    generate_maze(config)
 
 
 if __name__ == "__main__":
