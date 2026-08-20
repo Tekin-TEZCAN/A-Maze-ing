@@ -26,6 +26,7 @@ def ft_list_comprehension(list1: list[str], list2: list[str]) -> None:
 
 
 def ft_typing_config(config_dictionary: Config) -> None:
+    """Convert configuration values and validate their basic types."""
     config_keys = list(config_dictionary.keys())
     ft_list_comprehension(REQUIRED_KEYS, config_keys)
 
@@ -34,18 +35,30 @@ def ft_typing_config(config_dictionary: Config) -> None:
             if key in ("WIDTH", "HEIGHT"):
                 config_dictionary[key] = int(config_dictionary[key])
             elif key in ("ENTRY", "EXIT"):
-                coordinates = config_dictionary[key].split(",")
+                x_text, y_text = config_dictionary[key].split(",")
                 config_dictionary[key] = (
-                    int(coordinates[0]),
-                    int(coordinates[1]),
+                    int(x_text),
+                    int(y_text),
                 )
             elif key == "PERFECT":
                 if config_dictionary[key] == "True":
                     config_dictionary[key] = True
-                else:
+                elif config_dictionary[key] == "False":
                     config_dictionary[key] = False
+                else:
+                    raise ValueError("PERFECT must be True or False")
     except (AttributeError, IndexError, TypeError, ValueError) as error:
         print(f"Error parsing values: {error}", file=sys.stderr)
+        sys.exit(1)
+
+    if config_dictionary["WIDTH"] <= 0:
+        print("Error: WIDTH must be a positive integer", file=sys.stderr)
+        sys.exit(1)
+    if config_dictionary["HEIGHT"] <= 0:
+        print("Error: HEIGHT must be a positive integer", file=sys.stderr)
+        sys.exit(1)
+    if not config_dictionary["OUTPUT_FILE"]:
+        print("Error: OUTPUT_FILE cannot be empty", file=sys.stderr)
         sys.exit(1)
 
 
@@ -55,15 +68,23 @@ def ft_check_entry_and_exit(
     entry: Coordinate,
     exit_point: Coordinate,
 ) -> None:
-    if entry[0] > width or entry[1] > height:
-        print("Entry point is not in the maze", file=sys.stderr)
+    """Validate that entry and exit are distinct cells inside the maze."""
+    entry_x, entry_y = entry
+    exit_x, exit_y = exit_point
+
+    if not (0 <= entry_x < width and 0 <= entry_y < height):
+        print("Error: ENTRY is outside the maze", file=sys.stderr)
         sys.exit(1)
-    if exit_point[0] > width or exit_point[1] > height:
-        print("Exit point is not in the maze", file=sys.stderr)
+    if not (0 <= exit_x < width and 0 <= exit_y < height):
+        print("Error: EXIT is outside the maze", file=sys.stderr)
+        sys.exit(1)
+    if entry == exit_point:
+        print("Error: ENTRY and EXIT must be different", file=sys.stderr)
         sys.exit(1)
 
 
 def ft_parser(file_name: str) -> Config:
+    """Read, convert, and validate an A-Maze-ing configuration file."""
     try:
         with open(file_name, "r", encoding="utf-8") as file:
             content = file.read()
@@ -75,7 +96,11 @@ def ft_parser(file_name: str) -> Config:
             if not line or line.startswith("#"):
                 continue
 
-            key, value = line.split("=", maxsplit=1)
+            key, value = (part.strip() for part in line.split("=", maxsplit=1))
+            if not key:
+                raise ValueError("configuration key cannot be empty")
+            if key in config_dictionary:
+                raise ValueError(f"duplicate configuration key: {key}")
             config_dictionary[key] = value
     except FileNotFoundError:
         print(
