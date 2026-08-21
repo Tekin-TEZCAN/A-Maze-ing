@@ -20,17 +20,26 @@ def generate_maze(config: Config) -> Maze:
     return maze
 
 
-def main() -> None:
+def main() -> int:
+    """Run the command-line application and return its process exit status."""
     if len(sys.argv) != 2:
         print(
             "Usage: python3 a_maze_ing.py <config_file.txt>",
             file=sys.stderr,
         )
-        sys.exit(1)
+        return 1
 
-    config = ft_parser(sys.argv[1])
-    generate_maze(config)
+    try:
+        config = ft_parser(sys.argv[1])
+        generate_maze(config)
+    except (OSError, ValueError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+    except Exception as error:
+        print(f"Unexpected error: {error}", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
