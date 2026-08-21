@@ -26,7 +26,6 @@ def ft_list_comprehension(list1: list[str], list2: list[str]) -> None:
 
 
 def ft_typing_config(config_dictionary: Config) -> None:
-    """Convert configuration values and validate their basic types."""
     config_keys = list(config_dictionary.keys())
     ft_list_comprehension(REQUIRED_KEYS, config_keys)
 
@@ -79,7 +78,6 @@ def ft_check_entry_and_exit(
     entry: Coordinate,
     exit_point: Coordinate,
 ) -> None:
-    """Validate that entry and exit are distinct cells inside the maze."""
     entry_x, entry_y = entry
     exit_x, exit_y = exit_point
 
@@ -95,7 +93,6 @@ def ft_check_entry_and_exit(
 
 
 def ft_parser(file_name: str) -> Config:
-    """Read, convert, and validate an A-Maze-ing configuration file."""
     try:
         with open(file_name, "r", encoding="utf-8") as file:
             content = file.read()
