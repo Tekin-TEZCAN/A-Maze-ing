@@ -1,8 +1,5 @@
-import sys
 from collections import deque
 from random import Random
-
-import parser
 
 Coordinate = tuple[int, int]
 WallBreaks = dict[Coordinate, tuple[int, int]]
@@ -27,7 +24,9 @@ class Cell:
         self.is_visited = False
 
 
-class Maze:
+class MazeGenerator:
+    """Generate, solve, render, and serialize a maze."""
+
     def __init__(
         self,
         width: int,
@@ -422,16 +421,5 @@ class Maze:
         print("=== A-Maze-ing ===\n")
 
 
-if __name__ == "__main__":
-    argv = sys.argv
-    configs = parser.ft_parser(argv[1])
-    width = configs["WIDTH"]
-    height = configs["HEIGHT"]
-    entry = configs["ENTRY"]
-    exit = configs["EXIT"]
-    output_file = configs["OUTPUT_FILE"]
-    perfect = configs["PERFECT"]
-    maze = Maze(width, height, entry, exit, output_file, perfect)
-    grid = maze.grid
-    maze.display_maze(False)
-    maze.ft_output_file()
+# Compatibility name for code written before the class was renamed.
+Maze = MazeGenerator

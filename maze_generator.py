@@ -1,12 +1,12 @@
 import sys
 
-from cell import Maze
+from cell import MazeGenerator
 from parser import Config, ft_parser
 
 
-def generate_maze(config: Config) -> Maze:
+def generate_maze(config: Config) -> MazeGenerator:
     """Create, generate, display, and save a maze from parsed configuration."""
-    maze = Maze(
+    maze = MazeGenerator(
         width=config["WIDTH"],
         height=config["HEIGHT"],
         entry=config["ENTRY"],
