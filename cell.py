@@ -1,4 +1,5 @@
 from collections import deque
+from itertools import pairwise
 from random import Random
 
 Coordinate = tuple[int, int]
@@ -246,7 +247,7 @@ class MazeGenerator:
         path = self.solve()
         directions: list[str] = []
 
-        for current, next_cell in zip(path, path[1:]):
+        for current, next_cell in pairwise(path):
             difference = (
                 next_cell[0] - current[0],
                 next_cell[1] - current[1],
