@@ -109,11 +109,13 @@ class MazeGenerator:
             for j in range(self.height)
         ]
 
-    def render_ascii(self) -> str:
+    def render_ascii(self, show_solution: bool = False) -> str:
+        """Render the maze, optionally overlaying its shortest solution."""
         if not self.grid or not self.grid[0]:
             return ""
 
         forty_two_cells = self.get_forty_two_cells()
+        solution_cells = set(self.solve()) if show_solution else set()
 
         lines: list[str] = []
 
@@ -135,6 +137,8 @@ class MazeGenerator:
                     content = " E "
                 elif coordinate == self.exit:
                     content = " X "
+                elif coordinate in solution_cells:
+                    content = "..."
                 else:
                     content = "   "
 
@@ -414,10 +418,11 @@ class MazeGenerator:
             self.ft_dfs_alg()
         if not perfect:
             self.ft_braidmaze_algorithm()
-        maze_text = self.render_ascii()
+        maze_text = self.render_ascii(show_solution=True)
 
         print(maze_text)
-        print("\nE: Entry,\nX: Exit,\n###: Closed 42 cell")
+        print("\nE: Entry,\nX: Exit,\n...: Shortest path,")
+        print("###: Closed 42 cell")
         print("=== A-Maze-ing ===\n")
 
 
