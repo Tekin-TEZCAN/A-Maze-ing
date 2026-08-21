@@ -15,7 +15,8 @@ def generate_maze(config: Config) -> MazeGenerator:
         perfect=config["PERFECT"],
         seed=config.get("SEED"),
     )
-    maze.display_maze(maze.perfect)
+    maze.generate()
+    maze.display_maze(show_solution=True)
     maze.ft_output_file()
     return maze
 

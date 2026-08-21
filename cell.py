@@ -413,12 +413,19 @@ class MazeGenerator:
         with open(self.output_file, "w", encoding="utf-8") as file:
             file.write(content)
 
-    def display_maze(self, perfect: bool) -> None:
-        if perfect:
+    def generate(self) -> list[list[Cell]]:
+        """Reset and generate the grid, returning its cell structure."""
+        self.rng = Random(self.seed)
+        self.grid = self.ft_create_closed_grid()
+        if self.perfect:
             self.ft_dfs_alg()
-        if not perfect:
+        else:
             self.ft_braidmaze_algorithm()
-        maze_text = self.render_ascii(show_solution=True)
+        return self.grid
+
+    def display_maze(self, show_solution: bool = True) -> None:
+        """Print the current maze without changing its structure."""
+        maze_text = self.render_ascii(show_solution=show_solution)
 
         print(maze_text)
         print("\nE: Entry,\nX: Exit,\n...: Shortest path,")
@@ -426,5 +433,4 @@ class MazeGenerator:
         print("=== A-Maze-ing ===\n")
 
 
-# Compatibility name for code written before the class was renamed.
 Maze = MazeGenerator
