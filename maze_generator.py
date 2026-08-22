@@ -33,11 +33,8 @@ def main() -> int:
     try:
         config = ft_parser(sys.argv[1])
         generate_maze(config)
-    except (OSError, ValueError) as error:
+    except (KeyError, OSError, TypeError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
-        return 1
-    except Exception as error:
-        print(f"Unexpected error: {error}", file=sys.stderr)
         return 1
     return 0
 
