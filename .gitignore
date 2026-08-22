@@ -16,8 +16,8 @@ htmlcov/
 build/
 dist/
 *.egg-info/
-*.whl
-*.tar.gz
+# *.whl
+# *.tar.gz
 
 .vscode/
 .idea/
