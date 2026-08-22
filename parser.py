@@ -14,6 +14,7 @@ REQUIRED_KEYS = [
 
 
 def ft_list_comprehension(list1: list[str], list2: list[str]) -> None:
+    """Exit with an error when required keys are absent from parsed keys."""
     set_list1 = set(list1)
     set_list2 = set(list2)
 
@@ -26,6 +27,7 @@ def ft_list_comprehension(list1: list[str], list2: list[str]) -> None:
 
 
 def ft_typing_config(config_dictionary: Config) -> None:
+    """Convert configuration strings and validate their basic values."""
     config_keys = list(config_dictionary.keys())
     ft_list_comprehension(REQUIRED_KEYS, config_keys)
 
@@ -78,6 +80,7 @@ def ft_check_entry_and_exit(
     entry: Coordinate,
     exit_point: Coordinate,
 ) -> None:
+    """Validate that entry and exit are distinct coordinates within bounds."""
     entry_x, entry_y = entry
     exit_x, exit_y = exit_point
 
@@ -93,6 +96,7 @@ def ft_check_entry_and_exit(
 
 
 def ft_parser(file_name: str) -> Config:
+    """Read, parse, validate, and return a maze configuration file."""
     try:
         with open(file_name, "r", encoding="utf-8") as file:
             content = file.read()

@@ -16,6 +16,7 @@ FORTY_TWO_COORDINATES: set[Coordinate] = {
 
 
 def get_forty_two_cells(width: int, height: int) -> set[Coordinate]:
+    """Return centred coordinates for a 42 pattern when it fits."""
     pattern_width = 7
     pattern_height = 5
 
@@ -32,6 +33,7 @@ def get_forty_two_cells(width: int, height: int) -> set[Coordinate]:
 
 
 def create_closed_grid(width: int, height: int) -> list[list[int]]:
+    """Return a grid whose cells have all four wall bits closed."""
     return [[15 for _ in range(width)] for _ in range(height)]
 
 
@@ -41,6 +43,7 @@ def render_ascii(
     exit_point: Coordinate,
     forty_two_cells: set[Coordinate],
 ) -> str:
+    """Return an ASCII representation of an integer wall grid."""
     if not grid or not grid[0]:
         return ""
 
@@ -81,6 +84,7 @@ def render_ascii(
 
 
 def display_maze(config: Config) -> None:
+    """Create and print the legacy closed-grid terminal preview."""
     width = int(config["WIDTH"])
     height = int(config["HEIGHT"])
     entry = tuple(config["ENTRY"])

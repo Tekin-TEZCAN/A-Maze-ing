@@ -18,7 +18,10 @@ FORTY_TWO_COORDINATES: set[Coordinate] = {
 
 
 class Cell:
+    """Represent one maze cell and its four-wall integer bitmask."""
+
     def __init__(self, x: int, y: int, walls: int) -> None:
+        """Initialize a cell coordinate, wall mask, and visit state."""
         self.x = x
         self.y = y
         self.walls = walls
@@ -26,6 +29,7 @@ class Cell:
 
 
 class MazeGenerator:
+    """Generate, solve, render, and serialize reproducible mazes."""
 
     def __init__(
         self,
@@ -37,6 +41,7 @@ class MazeGenerator:
         perfect: bool,
         seed: int | None = None,
     ) -> None:
+        """Initialize parameters, random state, pattern, and closed grid."""
         self.width = width
         self.height = height
         self.entry = entry
@@ -49,9 +54,11 @@ class MazeGenerator:
         self.grid = self.ft_create_closed_grid()
 
     def get_forty_two_cells(self) -> set[Coordinate]:
+        """Return a copy of the selected fully closed 42 pattern cells."""
         return set(self.forty_two_cells)
 
     def _find_forty_two_cells(self) -> set[Coordinate]:
+        """Find a central pattern placement that avoids required corridors."""
         pattern_width = 7
         pattern_height = 5
 
@@ -97,17 +104,20 @@ class MazeGenerator:
         return set()
 
     def ft_seperate_forty_two_cells(self) -> None:
+        """Mark reserved 42 cells as visited before maze generation."""
         forty_two_cells = list(self.get_forty_two_cells())
         for i in forty_two_cells:
             self.grid[i[1]][i[0]].is_visited = True
 
     def ft_create_closed_grid(self) -> list[list[Cell]]:
+        """Return a cell grid initialized with all four walls closed."""
         return [
             [Cell(i, j, 15) for i in range(self.width)]
             for j in range(self.height)
         ]
 
     def render_ascii(self, show_solution: bool = False) -> str:
+        """Render the current maze with an optional shortest-path overlay."""
         if not self.grid or not self.grid[0]:
             return ""
 
@@ -158,6 +168,7 @@ class MazeGenerator:
         return "\n".join(lines)
 
     def ft_around_vertex(self, cell: Cell) -> list[Coordinate]:
+        """Return in-bounds cardinal neighbours of a cell."""
         neighbours: list[Coordinate] = []
         if 0 < cell.x:
             neighbours.append((cell.x - 1, cell.y))
@@ -172,6 +183,7 @@ class MazeGenerator:
     def ft_check_visited(
         self, lst: list[Coordinate]
     ) -> list[Coordinate]:
+        """Filter a coordinate list to cells not visited by generation."""
         not_visited: list[Coordinate] = []
         for i in lst:
             if not self.grid[i[1]][i[0]].is_visited:
@@ -181,6 +193,7 @@ class MazeGenerator:
     def ft_wall_breaker(
         self, current_cell: Cell, next_cell: Cell
     ) -> None:
+        """Open the coherent shared wall between two adjacent cells."""
         breaker_dict: WallBreaks = {
             (1, 0): (2, 8),
             (-1, 0): (8, 2),
@@ -194,6 +207,7 @@ class MazeGenerator:
         next_cell.walls = next_cell.walls & ~wall_break[1]
 
     def _open_neighbours(self, coordinate: Coordinate) -> list[Coordinate]:
+        """Return neighbours connected through coherent open passages."""
         x, y = coordinate
         current = self.grid[y][x]
         wall_pairs: WallBreaks = {
@@ -214,6 +228,7 @@ class MazeGenerator:
         return neighbours
 
     def solve(self) -> list[Coordinate]:
+        """Return a shortest entry-to-exit path using breadth-first search."""
         parents: dict[Coordinate, Coordinate | None] = {self.entry: None}
         queue: deque[Coordinate] = deque([self.entry])
 
@@ -238,6 +253,7 @@ class MazeGenerator:
         return path
 
     def solution_directions(self) -> str:
+        """Encode the shortest solution using N, E, S, and W letters."""
         direction_letters = {
             (0, -1): "N",
             (1, 0): "E",
@@ -256,6 +272,7 @@ class MazeGenerator:
         return "".join(directions)
 
     def ft_dfs_alg(self) -> None:
+        """Carve a perfect maze with iterative recursive-backtracker DFS."""
         start_x = self.rng.randint(0, self.width - 1)
         start_y = self.rng.randint(0, self.height - 1)
         self.ft_seperate_forty_two_cells()
@@ -286,6 +303,7 @@ class MazeGenerator:
         current_cell: Cell,
         around_vertex: list[Coordinate],
     ) -> list[Coordinate]:
+        """Return safe closed-wall neighbours available for braiding."""
         closed_walls: list[Coordinate] = []
         forty_two = self.get_forty_two_cells()
         breaker_dict: WallBreaks = {
@@ -304,6 +322,7 @@ class MazeGenerator:
         return closed_walls
 
     def ft_braidmaze_algorithm(self) -> None:
+        """Add safe loops to a DFS maze and reduce its dead ends."""
         self.ft_dfs_alg()
         one_open_wall_list = [7, 11, 13, 14]
         closed_walls: list[Coordinate] = []
@@ -323,6 +342,7 @@ class MazeGenerator:
         self._ensure_minimum_loops(2)
 
     def _count_independent_loops(self) -> int:
+        """Return the cycle rank of the connected non-pattern graph."""
         pattern = self.get_forty_two_cells()
         coordinates = [
             (x, y)
@@ -337,6 +357,7 @@ class MazeGenerator:
         return edges - len(coordinates) + 1
 
     def _has_open_three_by_three(self) -> bool:
+        """Return whether any 3x3 block has every internal wall open."""
         for start_y in range(self.height - 2):
             for start_x in range(self.width - 2):
                 horizontal_open = all(
@@ -354,6 +375,7 @@ class MazeGenerator:
         return False
 
     def _ensure_minimum_loops(self, minimum: int) -> None:
+        """Open safe interior walls until the requested cycle rank is met."""
         if self._count_independent_loops() >= minimum:
             return
 
@@ -388,6 +410,7 @@ class MazeGenerator:
         )
 
     def ft_output_file(self) -> None:
+        """Write the hexadecimal grid and shortest-path footer to disk."""
         grid_lines = [
             "".join(f"{cell.walls:X}" for cell in row)
             for row in self.grid
@@ -404,6 +427,7 @@ class MazeGenerator:
             file.write(content)
 
     def generate(self) -> list[list[Cell]]:
+        """Reset and generate the maze, then return its cell grid."""
         self.rng = Random(self.seed)
         self.grid = self.ft_create_closed_grid()
         if self.perfect:
@@ -413,6 +437,7 @@ class MazeGenerator:
         return self.grid
 
     def display_maze(self, show_solution: bool = True) -> None:
+        """Print the current maze without modifying its structure."""
         maze_text = self.render_ascii(show_solution=show_solution)
 
         print(maze_text)

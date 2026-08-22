@@ -6,7 +6,10 @@ from cell import MazeGenerator
 
 
 class PathfindingTests(unittest.TestCase):
+    """Test shortest-path selection, encoding, and unreachable exits."""
+
     def _closed_maze(self) -> MazeGenerator:
+        """Return a small fully closed maze for controlled graph tests."""
         with redirect_stdout(io.StringIO()):
             return MazeGenerator(
                 width=3,
@@ -24,11 +27,13 @@ class PathfindingTests(unittest.TestCase):
         first: tuple[int, int],
         second: tuple[int, int],
     ) -> None:
+        """Open the coherent shared wall between adjacent test cells."""
         first_cell = maze.grid[first[1]][first[0]]
         second_cell = maze.grid[second[1]][second[0]]
         maze.ft_wall_breaker(first_cell, second_cell)
 
     def test_bfs_selects_shorter_of_two_routes(self) -> None:
+        """Verify that BFS chooses two steps over a four-step detour."""
         maze = self._closed_maze()
 
         self._open_between(maze, (0, 0), (1, 0))
@@ -42,6 +47,7 @@ class PathfindingTests(unittest.TestCase):
         self.assertEqual(maze.solution_directions(), "EE")
 
     def test_unreachable_exit_raises_value_error(self) -> None:
+        """Verify that solving a closed maze reports an unreachable exit."""
         maze = self._closed_maze()
 
         with self.assertRaisesRegex(ValueError, "No path exists"):

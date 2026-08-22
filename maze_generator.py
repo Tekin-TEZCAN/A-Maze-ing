@@ -5,6 +5,7 @@ from parser import Config, ft_parser
 
 
 def generate_maze(config: Config) -> MazeGenerator:
+    """Generate, display, save, and return a maze from parsed configuration."""
     maze = MazeGenerator(
         width=config["WIDTH"],
         height=config["HEIGHT"],
@@ -21,6 +22,7 @@ def generate_maze(config: Config) -> MazeGenerator:
 
 
 def main() -> int:
+    """Run the command-line application and return its process exit status."""
     if len(sys.argv) != 2:
         print(
             "Usage: python3 a_maze_ing.py <config_file.txt>",
