@@ -29,3 +29,6 @@ dist/
 Thumbs.db
 
 maze.txt
+AGENTS.md
+maze_analyzer.py
+subject_files/
