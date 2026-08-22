@@ -11,11 +11,11 @@ help:
 	@echo "  make debug    - Run the project with Python debugger"
 	@echo "  make clean    - Remove project cache files"
 	@echo "  make lint     - Run flake8 and mypy checks"
-	@echo "  make test     - Run syntax, flake8 and mypy checks"
+	@echo "  make test     - Run lint, syntax and unit tests"
 
 install:
 	python3 -m venv .venv
-	$(PYTHON) -m pip install flake8 mypy
+	$(PYTHON) -m pip install build flake8 mypy
 
 run:
 	$(PYTHON) a_maze_ing.py config.txt
@@ -39,15 +39,10 @@ lint:
 		--check-untyped-defs \
 		--exclude='(.venv|maze_analyzer.py)'
 
-test:
+test: lint
 	$(PYTHON) -m py_compile \
-		a_maze_ing.py maze_generator.py parser.py terminal_display.py
-	$(PYTHON) -m flake8 . --exclude=.venv
-	$(PYTHON) -m mypy . \
-		--warn-return-any \
-		--warn-unused-ignores \
-		--ignore-missing-imports \
-		--disallow-untyped-defs \
-		--check-untyped-defs \
-		--exclude=.venv 
-	$(PYTHON) -m mypy . --strict
+		a_maze_ing.py cell.py maze_generator.py parser.py \
+		terminal_display.py tests/test_pathfinding.py
+	$(PYTHON) -m unittest discover -s tests -p 'test_*.py' -v
+	$(PYTHON) -m mypy . --strict \
+		--exclude='(.venv|maze_analyzer.py)'
