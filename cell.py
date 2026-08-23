@@ -42,6 +42,15 @@ class MazeGenerator:
         seed: int | None = None,
     ) -> None:
         """Initialize parameters, random state, pattern, and closed grid."""
+        self._validate_parameters(
+            width,
+            height,
+            entry,
+            exit,
+            output_file,
+            perfect,
+            seed,
+        )
         self.width = width
         self.height = height
         self.entry = entry
@@ -52,6 +61,58 @@ class MazeGenerator:
         self.rng = Random(seed)
         self.forty_two_cells = self._find_forty_two_cells()
         self.grid = self.ft_create_closed_grid()
+
+    @staticmethod
+    def _validate_coordinate(name: str, coordinate: object) -> Coordinate:
+        """Validate and return one public API coordinate."""
+        if (
+            not isinstance(coordinate, tuple)
+            or len(coordinate) != 2
+            or any(type(value) is not int for value in coordinate)
+        ):
+            raise TypeError(f"{name} must be a tuple of two integers")
+        return coordinate
+
+    @classmethod
+    def _validate_parameters(
+        cls,
+        width: object,
+        height: object,
+        entry: object,
+        exit_point: object,
+        output_file: object,
+        perfect: object,
+        seed: object,
+    ) -> None:
+        """Validate all parameters accepted by the reusable constructor."""
+        if type(width) is not int or type(height) is not int:
+            raise TypeError("width and height must be integers")
+        if width <= 0 or height <= 0:
+            raise ValueError("width and height must be positive")
+        if type(perfect) is not bool:
+            raise TypeError("perfect must be a boolean")
+        if seed is not None and type(seed) is not int:
+            raise TypeError("seed must be an integer or None")
+        if not isinstance(output_file, str):
+            raise TypeError("output_file must be a string")
+        if not output_file:
+            raise ValueError("output_file cannot be empty")
+
+        valid_entry = cls._validate_coordinate("entry", entry)
+        valid_exit = cls._validate_coordinate("exit", exit_point)
+        entry_x, entry_y = valid_entry
+        exit_x, exit_y = valid_exit
+        if not (0 <= entry_x < width and 0 <= entry_y < height):
+            raise ValueError("entry is outside the maze")
+        if not (0 <= exit_x < width and 0 <= exit_y < height):
+            raise ValueError("exit is outside the maze")
+        if valid_entry == valid_exit:
+            raise ValueError("entry and exit must be different")
+        maximum_loops = (width - 1) * (height - 1)
+        if not perfect and maximum_loops < 2:
+            raise ValueError(
+                "maze dimensions cannot provide two loops when perfect=False"
+            )
 
     def get_forty_two_cells(self) -> set[Coordinate]:
         """Return a copy of the selected fully closed 42 pattern cells."""
