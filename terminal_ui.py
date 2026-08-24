@@ -1,6 +1,20 @@
+import os
+import re
+import sys
 from random import Random
 
 from cell import MazeGenerator
+
+ANSI_RESET = "\033[0m"
+WALL_COLOURS = (
+    ("white", "\033[37m"),
+    ("red", "\033[31m"),
+    ("green", "\033[32m"),
+    ("yellow", "\033[33m"),
+    ("blue", "\033[34m"),
+    ("magenta", "\033[35m"),
+    ("cyan", "\033[36m"),
+)
 
 
 class TerminalUI:
@@ -10,15 +24,46 @@ class TerminalUI:
         self,
         maze: MazeGenerator,
         show_solution: bool = True,
+        colour_enabled: bool | None = None,
     ) -> None:
         """Initialize the UI with its maze and path visibility state."""
         self.maze = maze
         self.show_solution = show_solution
         self.seed_stream = Random(maze.seed)
+        self.colour_enabled = (
+            self._terminal_supports_colour()
+            if colour_enabled is None
+            else colour_enabled
+        )
+        self.wall_colour_index = 0
+
+    @staticmethod
+    def _terminal_supports_colour() -> bool:
+        """Return whether stdout supports portable ANSI colour output."""
+        return (
+            sys.stdout.isatty()
+            and os.environ.get("TERM") != "dumb"
+            and "NO_COLOR" not in os.environ
+        )
+
+    @property
+    def wall_colour(self) -> str:
+        """Return the name of the currently selected wall colour."""
+        return WALL_COLOURS[self.wall_colour_index][0]
 
     def render_maze(self) -> str:
         """Return the maze rendered with the current visibility state."""
-        return self.maze.render_ascii(show_solution=self.show_solution)
+        maze_text = self.maze.render_ascii(
+            show_solution=self.show_solution,
+        )
+        if not self.colour_enabled:
+            return maze_text
+        colour_code = WALL_COLOURS[self.wall_colour_index][1]
+        return re.sub(
+            r"[+|\-]+",
+            lambda match: f"{colour_code}{match.group(0)}{ANSI_RESET}",
+            maze_text,
+        )
 
     def render(self) -> str:
         """Return the complete terminal view and command hint."""
@@ -29,6 +74,8 @@ class TerminalUI:
             "###: Closed 42 cell\n"
             "P: Show/hide shortest path\n"
             "R: Regenerate with a new seed\n"
+            "C: Change wall colour\n"
+            f"Wall colour: {self.wall_colour}\n"
             f"Seed: {self.maze.seed}\n"
             "=== A-Maze-ing ==="
         )
@@ -52,6 +99,13 @@ class TerminalUI:
         self.maze.generate()
         return new_seed
 
+    def cycle_wall_colour(self) -> str:
+        """Select and return the next available ANSI wall colour."""
+        self.wall_colour_index = (
+            self.wall_colour_index + 1
+        ) % len(WALL_COLOURS)
+        return self.wall_colour
+
     def handle_command(self, command: str) -> bool:
         """Handle one UI command and report whether it was accepted."""
         normalized = command.strip().lower()
@@ -60,5 +114,8 @@ class TerminalUI:
             return True
         if normalized == "r":
             self.regenerate()
+            return True
+        if normalized == "c":
+            self.cycle_wall_colour()
             return True
         return False

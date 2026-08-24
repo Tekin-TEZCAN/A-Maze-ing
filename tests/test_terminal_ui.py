@@ -9,7 +9,7 @@ from terminal_ui import TerminalUI
 class TerminalUITests(unittest.TestCase):
     """Test terminal path visibility state and toggle command handling."""
 
-    def _create_ui(self) -> TerminalUI:
+    def _create_ui(self, colour_enabled: bool = False) -> TerminalUI:
         """Return a generated maze wrapped in its terminal UI."""
         with redirect_stdout(io.StringIO()):
             maze = MazeGenerator(
@@ -22,7 +22,7 @@ class TerminalUITests(unittest.TestCase):
                 seed=42,
             )
             maze.generate()
-        return TerminalUI(maze)
+        return TerminalUI(maze, colour_enabled=colour_enabled)
 
     def test_path_is_visible_initially(self) -> None:
         """Verify the initial UI preserves the existing visible-path view."""
@@ -95,6 +95,33 @@ class TerminalUITests(unittest.TestCase):
         self.assertEqual(
             [[cell.walls for cell in row] for row in first.maze.grid],
             [[cell.walls for cell in row] for row in second.maze.grid],
+        )
+
+    def test_c_command_cycles_wall_colour(self) -> None:
+        """Verify the colour command changes only ANSI wall presentation."""
+        ui = self._create_ui(colour_enabled=True)
+        original_grid = [
+            [cell.walls for cell in row]
+            for row in ui.maze.grid
+        ]
+
+        self.assertIn("\033[37m", ui.render_maze())
+        self.assertTrue(ui.handle_command("c"))
+        self.assertEqual(ui.wall_colour, "red")
+        self.assertIn("\033[31m", ui.render_maze())
+        self.assertEqual(
+            [[cell.walls for cell in row] for row in ui.maze.grid],
+            original_grid,
+        )
+
+    def test_no_colour_fallback_returns_plain_ascii(self) -> None:
+        """Verify disabled colour produces an ANSI-free maze rendering."""
+        ui = self._create_ui(colour_enabled=False)
+
+        self.assertNotIn("\033[", ui.render_maze())
+        self.assertEqual(
+            ui.render_maze(),
+            ui.maze.render_ascii(show_solution=ui.show_solution),
         )
 
 
