@@ -18,7 +18,9 @@ def generate_maze(config: Config) -> MazeGenerator:
     )
     maze.generate()
     maze.ft_output_file()
-    TerminalUI(maze).display()
+    terminal = TerminalUI(maze)
+    terminal.display()
+    terminal.interaction_loop()
     return maze
 
 

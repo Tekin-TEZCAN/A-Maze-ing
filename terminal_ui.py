@@ -25,6 +25,7 @@ class TerminalUI:
         maze: MazeGenerator,
         show_solution: bool = True,
         colour_enabled: bool | None = None,
+        interactive: bool | None = None,
     ) -> None:
         """Initialize the UI with its maze and path visibility state."""
         self.maze = maze
@@ -36,6 +37,16 @@ class TerminalUI:
             else colour_enabled
         )
         self.wall_colour_index = 0
+        self.interactive = (
+            self._terminal_is_interactive()
+            if interactive is None
+            else interactive
+        )
+
+    @staticmethod
+    def _terminal_is_interactive() -> bool:
+        """Return whether both standard streams are attached to a TTY."""
+        return sys.stdin.isatty() and sys.stdout.isatty()
 
     @staticmethod
     def _terminal_supports_colour() -> bool:
@@ -75,6 +86,7 @@ class TerminalUI:
             "P: Show/hide shortest path\n"
             "R: Regenerate with a new seed\n"
             "C: Change wall colour\n"
+            "Q: Quit\n"
             f"Wall colour: {self.wall_colour}\n"
             f"Seed: {self.maze.seed}\n"
             "=== A-Maze-ing ==="
@@ -119,3 +131,20 @@ class TerminalUI:
             self.cycle_wall_colour()
             return True
         return False
+
+    def interaction_loop(self) -> None:
+        """Read and apply commands only for an interactive TTY session."""
+        if not self.interactive:
+            return
+        while True:
+            try:
+                command = input("Command [P/R/C/Q]: ").strip().lower()
+            except (EOFError, KeyboardInterrupt):
+                print()
+                return
+            if command == "q":
+                return
+            if self.handle_command(command):
+                self.display()
+            else:
+                print("Unknown command. Use P, R, C, or Q.")

@@ -1,6 +1,7 @@
 import io
 import unittest
 from contextlib import redirect_stdout
+from unittest.mock import patch
 
 from cell import MazeGenerator
 from terminal_ui import TerminalUI
@@ -9,7 +10,11 @@ from terminal_ui import TerminalUI
 class TerminalUITests(unittest.TestCase):
     """Test terminal path visibility state and toggle command handling."""
 
-    def _create_ui(self, colour_enabled: bool = False) -> TerminalUI:
+    def _create_ui(
+        self,
+        colour_enabled: bool = False,
+        interactive: bool = False,
+    ) -> TerminalUI:
         """Return a generated maze wrapped in its terminal UI."""
         with redirect_stdout(io.StringIO()):
             maze = MazeGenerator(
@@ -22,7 +27,11 @@ class TerminalUITests(unittest.TestCase):
                 seed=42,
             )
             maze.generate()
-        return TerminalUI(maze, colour_enabled=colour_enabled)
+        return TerminalUI(
+            maze,
+            colour_enabled=colour_enabled,
+            interactive=interactive,
+        )
 
     def test_path_is_visible_initially(self) -> None:
         """Verify the initial UI preserves the existing visible-path view."""
@@ -123,6 +132,42 @@ class TerminalUITests(unittest.TestCase):
             ui.render_maze(),
             ui.maze.render_ascii(show_solution=ui.show_solution),
         )
+
+    def test_non_interactive_loop_never_reads_input(self) -> None:
+        """Verify a non-TTY session returns without blocking for input."""
+        ui = self._create_ui(interactive=False)
+
+        with patch("builtins.input") as mocked_input:
+            ui.interaction_loop()
+
+        mocked_input.assert_not_called()
+
+    def test_interactive_loop_applies_commands_until_quit(self) -> None:
+        """Verify an interactive command sequence updates each UI state."""
+        ui = self._create_ui(interactive=True)
+        initial_seed = ui.maze.seed
+        output = io.StringIO()
+
+        with patch(
+            "builtins.input",
+            side_effect=["p", "c", "r", "q"],
+        ) as mocked_input:
+            with redirect_stdout(output):
+                ui.interaction_loop()
+
+        self.assertEqual(mocked_input.call_count, 4)
+        self.assertFalse(ui.show_solution)
+        self.assertEqual(ui.wall_colour, "red")
+        self.assertNotEqual(ui.maze.seed, initial_seed)
+        self.assertIn("R: Regenerate with a new seed", output.getvalue())
+
+    def test_interactive_loop_handles_closed_input(self) -> None:
+        """Verify EOF exits an interactive session without an exception."""
+        ui = self._create_ui(interactive=True)
+
+        with patch("builtins.input", side_effect=EOFError):
+            with redirect_stdout(io.StringIO()):
+                ui.interaction_loop()
 
 
 if __name__ == "__main__":
