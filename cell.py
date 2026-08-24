@@ -155,7 +155,10 @@ class MazeGenerator:
                 (start_x + x, start_y + y)
                 for x, y in FORTY_TWO_COORDINATES
             }
-            if pattern.isdisjoint(protected):
+            if (
+                pattern.isdisjoint(protected)
+                and self._pattern_preserves_connectivity(pattern)
+            ):
                 return pattern
 
         print(
@@ -163,6 +166,35 @@ class MazeGenerator:
             "without blocking a required corridor."
         )
         return set()
+
+    def _pattern_preserves_connectivity(
+        self,
+        pattern: set[Coordinate],
+    ) -> bool:
+        """Return whether non-pattern coordinates form one component."""
+        corridors = {
+            (x, y)
+            for y in range(self.height)
+            for x in range(self.width)
+            if (x, y) not in pattern
+        }
+        if not corridors:
+            return False
+
+        reachable = {next(iter(corridors))}
+        queue: deque[Coordinate] = deque(reachable)
+        while queue:
+            x, y = queue.popleft()
+            for neighbour in (
+                (x - 1, y),
+                (x + 1, y),
+                (x, y - 1),
+                (x, y + 1),
+            ):
+                if neighbour in corridors and neighbour not in reachable:
+                    reachable.add(neighbour)
+                    queue.append(neighbour)
+        return reachable == corridors
 
     def ft_seperate_forty_two_cells(self) -> None:
         """Mark reserved 42 cells as visited before maze generation."""

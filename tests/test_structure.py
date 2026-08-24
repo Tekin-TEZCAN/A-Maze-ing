@@ -9,17 +9,23 @@ from cell import Coordinate, MazeGenerator
 class MazeStructureTests(unittest.TestCase):
     """Test graph and wall invariants required in both generation modes."""
 
-    def _generate(self, perfect: bool) -> MazeGenerator:
+    def _generate(
+        self,
+        perfect: bool,
+        width: int = 20,
+        height: int = 20,
+        seed: int = 42,
+    ) -> MazeGenerator:
         """Generate one fixed maze for structural verification."""
         with redirect_stdout(io.StringIO()):
             maze = MazeGenerator(
-                width=20,
-                height=20,
+                width=width,
+                height=height,
                 entry=(0, 0),
-                exit=(19, 14),
+                exit=(width - 1, height - 1),
                 output_file="/tmp/structure-test.txt",
                 perfect=perfect,
-                seed=42,
+                seed=seed,
             )
             maze.generate()
         return maze
@@ -80,6 +86,32 @@ class MazeStructureTests(unittest.TestCase):
             for coordinate in corridors
         ) // 2
         return edge_count - len(corridors) + 1
+
+    @staticmethod
+    def _walls_are_coherent(maze: MazeGenerator) -> bool:
+        """Return whether every neighbour pair agrees on its shared wall."""
+        horizontal = all(
+            bool(maze.grid[y][x].walls & 2)
+            == bool(maze.grid[y][x + 1].walls & 8)
+            for y in range(maze.height)
+            for x in range(maze.width - 1)
+        )
+        vertical = all(
+            bool(maze.grid[y][x].walls & 4)
+            == bool(maze.grid[y + 1][x].walls & 1)
+            for y in range(maze.height - 1)
+            for x in range(maze.width)
+        )
+        return horizontal and vertical
+
+    @staticmethod
+    def _outer_borders_are_closed(maze: MazeGenerator) -> bool:
+        """Return whether every cell-facing external wall is closed."""
+        north = all(cell.walls & 1 for cell in maze.grid[0])
+        south = all(cell.walls & 4 for cell in maze.grid[-1])
+        west = all(row[0].walls & 8 for row in maze.grid)
+        east = all(row[-1].walls & 2 for row in maze.grid)
+        return bool(north and south and west and east)
 
     @staticmethod
     def _has_open_three_by_three(maze: MazeGenerator) -> bool:
@@ -148,6 +180,50 @@ class MazeStructureTests(unittest.TestCase):
         self.assertGreaterEqual(self._loop_count(maze), 2)
         self.assertLessEqual(dead_ends, 2)
         self.assertFalse(self._has_open_three_by_three(maze))
+
+    def test_properties_across_sizes_seeds_and_modes(self) -> None:
+        """Verify structural invariants across a parameter matrix."""
+        dimensions = ((3, 3), (6, 5), (8, 6), (12, 10), (21, 15))
+        seeds = (0, 7, 42)
+        for width, height in dimensions:
+            for seed in seeds:
+                for perfect in (True, False):
+                    with self.subTest(
+                        width=width,
+                        height=height,
+                        seed=seed,
+                        perfect=perfect,
+                    ):
+                        maze = self._generate(
+                            perfect=perfect,
+                            width=width,
+                            height=height,
+                            seed=seed,
+                        )
+                        corridors = self._corridors(maze)
+                        reachable = self._reachable(maze)
+
+                        self.assertEqual(reachable, corridors)
+                        self.assertTrue(self._walls_are_coherent(maze))
+                        self.assertTrue(self._outer_borders_are_closed(maze))
+                        self.assertFalse(self._has_open_three_by_three(maze))
+                        if perfect:
+                            self.assertEqual(self._loop_count(maze), 0)
+                        else:
+                            required = {
+                                (0, 0),
+                                (width - 1, 0),
+                                (0, height - 1),
+                                (width - 1, height - 1),
+                                (width // 2, height // 2),
+                            }
+                            dead_ends = sum(
+                                len(self._open_neighbours(maze, point)) == 1
+                                for point in corridors
+                            )
+                            self.assertTrue(required.issubset(reachable))
+                            self.assertGreaterEqual(self._loop_count(maze), 2)
+                            self.assertLessEqual(dead_ends, 2)
 
 
 if __name__ == "__main__":
