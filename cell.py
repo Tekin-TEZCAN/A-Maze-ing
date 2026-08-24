@@ -529,14 +529,5 @@ class MazeGenerator:
             self.ft_braidmaze_algorithm()
         return self.grid
 
-    def display_maze(self, show_solution: bool = True) -> None:
-        """Print the current maze without modifying its structure."""
-        maze_text = self.render_ascii(show_solution=show_solution)
-
-        print(maze_text)
-        print("\nE: Entry,\nX: Exit,\n...: Shortest path,")
-        print("###: Closed 42 cell")
-        print("=== A-Maze-ing ===\n")
-
 
 Maze = MazeGenerator

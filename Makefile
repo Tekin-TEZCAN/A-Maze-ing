@@ -41,7 +41,7 @@ lint:
 
 test: lint
 	$(PYTHON) -m py_compile \
-		a_maze_ing.py cell.py maze_generator.py parser.py \
+		a_maze_ing.py cell.py maze_generator.py parser.py terminal_ui.py \
 		tests/test_pathfinding.py
 	$(PYTHON) -m unittest discover -s tests -p 'test_*.py' -v
 	$(PYTHON) -m mypy . --strict \

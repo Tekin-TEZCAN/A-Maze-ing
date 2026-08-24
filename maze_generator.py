@@ -2,10 +2,11 @@ import sys
 
 from cell import MazeGenerator
 from parser import Config, ft_parser
+from terminal_ui import TerminalUI
 
 
 def generate_maze(config: Config) -> MazeGenerator:
-    """Generate, display, save, and return a maze from parsed configuration."""
+    """Generate, save, display, and return a configured maze."""
     maze = MazeGenerator(
         width=config["WIDTH"],
         height=config["HEIGHT"],
@@ -16,8 +17,8 @@ def generate_maze(config: Config) -> MazeGenerator:
         seed=config.get("SEED"),
     )
     maze.generate()
-    maze.display_maze(show_solution=True)
     maze.ft_output_file()
+    TerminalUI(maze).display()
     return maze
 
 
