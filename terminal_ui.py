@@ -1,3 +1,5 @@
+from random import Random
+
 from cell import MazeGenerator
 
 
@@ -12,6 +14,7 @@ class TerminalUI:
         """Initialize the UI with its maze and path visibility state."""
         self.maze = maze
         self.show_solution = show_solution
+        self.seed_stream = Random(maze.seed)
 
     def render_maze(self) -> str:
         """Return the maze rendered with the current visibility state."""
@@ -25,6 +28,8 @@ class TerminalUI:
             "...: Shortest path,\n"
             "###: Closed 42 cell\n"
             "P: Show/hide shortest path\n"
+            "R: Regenerate with a new seed\n"
+            f"Seed: {self.maze.seed}\n"
             "=== A-Maze-ing ==="
         )
         return f"{self.render_maze()}\n\n{legend}"
@@ -38,9 +43,22 @@ class TerminalUI:
         self.show_solution = not self.show_solution
         return self.show_solution
 
+    def regenerate(self) -> int:
+        """Regenerate the current maze with a new session-local seed."""
+        new_seed = self.seed_stream.getrandbits(64)
+        while new_seed == self.maze.seed:
+            new_seed = self.seed_stream.getrandbits(64)
+        self.maze.seed = new_seed
+        self.maze.generate()
+        return new_seed
+
     def handle_command(self, command: str) -> bool:
-        """Handle a path-toggle command and report whether it was accepted."""
-        if command.strip().lower() != "p":
-            return False
-        self.toggle_path()
-        return True
+        """Handle one UI command and report whether it was accepted."""
+        normalized = command.strip().lower()
+        if normalized == "p":
+            self.toggle_path()
+            return True
+        if normalized == "r":
+            self.regenerate()
+            return True
+        return False
