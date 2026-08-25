@@ -1,6 +1,8 @@
 import io
+import tempfile
 import unittest
 from contextlib import redirect_stdout
+from pathlib import Path
 from unittest.mock import patch
 
 from cell import MazeGenerator
@@ -14,6 +16,7 @@ class TerminalUITests(unittest.TestCase):
         self,
         colour_enabled: bool = False,
         interactive: bool = False,
+        output_file: str = "/tmp/terminal-ui-test.txt",
     ) -> TerminalUI:
         """Return a generated maze wrapped in its terminal UI."""
         with redirect_stdout(io.StringIO()):
@@ -22,7 +25,7 @@ class TerminalUITests(unittest.TestCase):
                 height=10,
                 entry=(0, 0),
                 exit=(11, 9),
-                output_file="/tmp/terminal-ui-test.txt",
+                output_file=output_file,
                 perfect=True,
                 seed=42,
             )
@@ -168,6 +171,37 @@ class TerminalUITests(unittest.TestCase):
         with patch("builtins.input", side_effect=EOFError):
             with redirect_stdout(io.StringIO()):
                 ui.interaction_loop()
+
+    def test_commands_keep_output_and_ui_state_synchronized(self) -> None:
+        """Verify only regeneration refreshes the serialized maze file."""
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = Path(directory) / "maze.txt"
+            ui = self._create_ui(output_file=str(output_path))
+            ui.maze.ft_output_file()
+            original_content = output_path.read_text(encoding="utf-8")
+
+            ui.handle_command("p")
+            ui.handle_command("c")
+            self.assertEqual(
+                output_path.read_text(encoding="utf-8"),
+                original_content,
+            )
+
+            ui.handle_command("r")
+            regenerated_content = output_path.read_text(encoding="utf-8")
+
+        lines = regenerated_content.splitlines()
+        expected_grid = [
+            "".join(f"{cell.walls:X}" for cell in row)
+            for row in ui.maze.grid
+        ]
+        self.assertNotEqual(regenerated_content, original_content)
+        self.assertEqual(lines[:ui.maze.height], expected_grid)
+        self.assertEqual(lines[ui.maze.height], "")
+        self.assertEqual(lines[-1], ui.maze.solution_directions())
+        self.assertTrue(regenerated_content.endswith("\n"))
+        self.assertFalse(ui.show_solution)
+        self.assertEqual(ui.wall_colour, "red")
 
 
 if __name__ == "__main__":
