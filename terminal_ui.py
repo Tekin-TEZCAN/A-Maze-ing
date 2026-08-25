@@ -3,7 +3,7 @@ import re
 import sys
 from random import Random
 
-from mazegen import MazeGenerator
+from cell import MazeGenerator
 
 ANSI_RESET = "\033[0m"
 WALL_COLOURS = (

@@ -3,7 +3,7 @@ import unittest
 from collections import deque
 from contextlib import redirect_stdout
 
-from mazegen import Coordinate, MazeGenerator
+from cell import Coordinate, MazeGenerator
 
 
 class MazeStructureTests(unittest.TestCase):

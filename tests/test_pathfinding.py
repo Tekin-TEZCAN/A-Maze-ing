@@ -2,7 +2,7 @@ import io
 import unittest
 from contextlib import redirect_stdout
 
-from mazegen import MazeGenerator
+from cell import MazeGenerator
 
 
 class PathfindingTests(unittest.TestCase):

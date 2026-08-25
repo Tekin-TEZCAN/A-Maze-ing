@@ -5,7 +5,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from mazegen import MazeGenerator
+from cell import MazeGenerator
 from terminal_ui import TerminalUI
 
 

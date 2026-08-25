@@ -3,7 +3,7 @@ import unittest
 from contextlib import redirect_stdout
 from typing import Any
 
-from mazegen import MazeGenerator
+from cell import MazeGenerator
 
 
 class ConstructorValidationTests(unittest.TestCase):

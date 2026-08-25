@@ -1,6 +1,6 @@
 import sys
 
-from mazegen import MazeGenerator
+from cell import MazeGenerator
 from parser import Config, ft_parser
 from terminal_ui import TerminalUI
 
