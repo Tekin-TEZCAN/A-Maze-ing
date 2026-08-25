@@ -2,7 +2,7 @@ import io
 import unittest
 from contextlib import redirect_stdout
 
-from cell import FORTY_TWO_COORDINATES, MazeGenerator
+from mazegen import FORTY_TWO_COORDINATES, MazeGenerator
 
 
 class FortyTwoPatternTests(unittest.TestCase):
