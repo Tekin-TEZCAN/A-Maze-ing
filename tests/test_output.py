@@ -6,7 +6,7 @@ from collections import deque
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from cell import Coordinate, MazeGenerator
+from mazegen import Coordinate, MazeGenerator
 
 
 class OutputFormatTests(unittest.TestCase):

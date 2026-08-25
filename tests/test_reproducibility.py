@@ -2,7 +2,7 @@ import io
 import unittest
 from contextlib import redirect_stdout
 
-from cell import MazeGenerator
+from mazegen import MazeGenerator
 
 
 class ReproducibilityTests(unittest.TestCase):

@@ -1,3 +1,15 @@
+"""Provide the reusable A-Maze-ing generator and cell representation.
+
+Basic usage::
+
+    from mazegen import MazeGenerator
+
+    maze = MazeGenerator(20, 15, (0, 0), (19, 14), "maze.txt", False, 42)
+    maze.generate()
+    grid = maze.grid
+    path = maze.solve()
+"""
+
 from collections import deque
 from itertools import pairwise
 from random import Random
