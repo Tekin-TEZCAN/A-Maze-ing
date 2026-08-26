@@ -13,11 +13,35 @@ Basic usage::
 from collections import deque
 from itertools import pairwise
 from random import Random
+from typing import Final
 
 __all__ = ["Cell", "MazeGenerator"]
 
 Coordinate = tuple[int, int]
-WallBreaks = dict[Coordinate, tuple[int, int]]
+
+NORTH: Final[int] = 1
+EAST: Final[int] = 2
+SOUTH: Final[int] = 4
+WEST: Final[int] = 8
+ALL_WALLS: Final[int] = NORTH | EAST | SOUTH | WEST
+DIRECTION_WALL_PAIRS: Final[dict[Coordinate, tuple[int, int]]] = {
+    (1, 0): (EAST, WEST),
+    (-1, 0): (WEST, EAST),
+    (0, 1): (SOUTH, NORTH),
+    (0, -1): (NORTH, SOUTH),
+}
+DIRECTION_LETTERS: Final[dict[Coordinate, str]] = {
+    (0, -1): "N",
+    (1, 0): "E",
+    (0, 1): "S",
+    (-1, 0): "W",
+}
+DEAD_END_WALL_MASKS: Final[frozenset[int]] = frozenset({
+    NORTH | EAST | SOUTH,
+    NORTH | EAST | WEST,
+    NORTH | SOUTH | WEST,
+    EAST | SOUTH | WEST,
+})
 
 FORTY_TWO_COORDINATES: set[Coordinate] = {
     (0, 0), (0, 1), (0, 2),
@@ -219,7 +243,7 @@ class MazeGenerator:
     def _create_closed_grid(self) -> list[list[Cell]]:
         """Return a cell grid initialized with all four walls closed."""
         return [
-            [Cell(i, j, 15) for i in range(self.width)]
+            [Cell(i, j, ALL_WALLS) for i in range(self.width)]
             for j in range(self.height)
         ]
 
@@ -238,8 +262,8 @@ class MazeGenerator:
             cell_line: list[str] = []
 
             for x, walls in enumerate(row):
-                north_wall = "---" if walls.walls & 1 else "   "
-                west_wall = "|" if walls.walls & 8 else " "
+                north_wall = "---" if walls.walls & NORTH else "   "
+                west_wall = "|" if walls.walls & WEST else " "
 
                 north_line.append(f"+{north_wall}")
                 cell_line.append(west_wall)
@@ -259,7 +283,7 @@ class MazeGenerator:
                 cell_line.append(content)
 
             north_line.append("+")
-            east_wall = "|" if row[-1].walls & 2 else " "
+            east_wall = "|" if row[-1].walls & EAST else " "
             cell_line.append(east_wall)
 
             lines.append("".join(north_line))
@@ -267,7 +291,7 @@ class MazeGenerator:
 
         south_line: list[str] = []
         for walls in self.grid[-1]:
-            south_wall = "---" if walls.walls & 4 else "   "
+            south_wall = "---" if walls.walls & SOUTH else "   "
             south_line.append(f"+{south_wall}")
         south_line.append("+")
         lines.append("".join(south_line))
@@ -301,15 +325,9 @@ class MazeGenerator:
         self, current_cell: Cell, next_cell: Cell
     ) -> None:
         """Open the coherent shared wall between two adjacent cells."""
-        breaker_dict: WallBreaks = {
-            (1, 0): (2, 8),
-            (-1, 0): (8, 2),
-            (0, 1): (4, 1),
-            (0, -1): (1, 4),
-        }
         diff_y = next_cell.y - current_cell.y
         diff_x = next_cell.x - current_cell.x
-        wall_break = breaker_dict[(diff_x, diff_y)]
+        wall_break = DIRECTION_WALL_PAIRS[(diff_x, diff_y)]
         current_cell.walls = current_cell.walls & ~wall_break[0]
         next_cell.walls = next_cell.walls & ~wall_break[1]
 
@@ -317,17 +335,11 @@ class MazeGenerator:
         """Return neighbours connected through coherent open passages."""
         x, y = coordinate
         current = self.grid[y][x]
-        wall_pairs: WallBreaks = {
-            (1, 0): (2, 8),
-            (-1, 0): (8, 2),
-            (0, 1): (4, 1),
-            (0, -1): (1, 4),
-        }
         neighbours: list[Coordinate] = []
 
         for next_x, next_y in self._neighbour_coordinates(current):
             diff = (next_x - x, next_y - y)
-            current_wall, next_wall = wall_pairs[diff]
+            current_wall, next_wall = DIRECTION_WALL_PAIRS[diff]
             next_cell = self.grid[next_y][next_x]
             if not current.walls & current_wall \
                     and not next_cell.walls & next_wall:
@@ -361,12 +373,6 @@ class MazeGenerator:
 
     def solution_directions(self) -> str:
         """Encode the shortest solution using N, E, S, and W letters."""
-        direction_letters = {
-            (0, -1): "N",
-            (1, 0): "E",
-            (0, 1): "S",
-            (-1, 0): "W",
-        }
         path = self.solve()
         directions: list[str] = []
 
@@ -375,7 +381,7 @@ class MazeGenerator:
                 next_cell[0] - current[0],
                 next_cell[1] - current[1],
             )
-            directions.append(direction_letters[difference])
+            directions.append(DIRECTION_LETTERS[difference])
         return "".join(directions)
 
     def _carve_with_dfs(self) -> None:
@@ -413,17 +419,11 @@ class MazeGenerator:
         """Return safe closed-wall neighbours available for braiding."""
         closed_walls: list[Coordinate] = []
         forty_two = self.get_forty_two_cells()
-        breaker_dict: WallBreaks = {
-            (1, 0): (2, 8),
-            (-1, 0): (8, 2),
-            (0, 1): (4, 1),
-            (0, -1): (1, 4),
-        }
         for x, y in around_vertex:
             if (x, y) not in forty_two:
                 diff_x = x - current_cell.x
                 diff_y = y - current_cell.y
-                wall_break = breaker_dict[(diff_x, diff_y)]
+                wall_break = DIRECTION_WALL_PAIRS[(diff_x, diff_y)]
                 if current_cell.walls & wall_break[0]:
                     closed_walls.append((x, y))
         return closed_walls
@@ -431,12 +431,11 @@ class MazeGenerator:
     def _carve_braided_maze(self) -> None:
         """Add safe loops to a DFS maze and reduce its dead ends."""
         self._carve_with_dfs()
-        one_open_wall_list = [7, 11, 13, 14]
         closed_walls: list[Coordinate] = []
         for i in range(self.height):
             for j in range(self.width):
                 current_cell = self.grid[i][j]
-                if current_cell.walls in one_open_wall_list:
+                if current_cell.walls in DEAD_END_WALL_MASKS:
                     around_vertex = self._neighbour_coordinates(current_cell)
                     closed_walls = self._closed_braid_candidates(
                         current_cell,
@@ -468,12 +467,12 @@ class MazeGenerator:
         for start_y in range(self.height - 2):
             for start_x in range(self.width - 2):
                 horizontal_open = all(
-                    not self.grid[y][x].walls & 2
+                    not self.grid[y][x].walls & EAST
                     for y in range(start_y, start_y + 3)
                     for x in range(start_x, start_x + 2)
                 )
                 vertical_open = all(
-                    not self.grid[y][x].walls & 4
+                    not self.grid[y][x].walls & SOUTH
                     for y in range(start_y, start_y + 2)
                     for x in range(start_x, start_x + 3)
                 )
@@ -494,10 +493,10 @@ class MazeGenerator:
                     continue
                 current = self.grid[y][x]
                 if x + 1 < self.width and (x + 1, y) not in pattern \
-                        and current.walls & 2:
+                        and current.walls & EAST:
                     candidates.append((current, self.grid[y][x + 1]))
                 if y + 1 < self.height and (x, y + 1) not in pattern \
-                        and current.walls & 4:
+                        and current.walls & SOUTH:
                     candidates.append((current, self.grid[y + 1][x]))
         self.rng.shuffle(candidates)
 
