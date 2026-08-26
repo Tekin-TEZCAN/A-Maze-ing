@@ -13,23 +13,23 @@ REQUIRED_KEYS = [
 ]
 
 
-def ft_list_comprehension(list1: list[str], list2: list[str]) -> None:
+def _require_keys(required_keys: list[str], parsed_keys: list[str]) -> None:
     """Exit with an error when required keys are absent from parsed keys."""
-    set_list1 = set(list1)
-    set_list2 = set(list2)
+    required = set(required_keys)
+    parsed = set(parsed_keys)
 
-    if set_list1.issubset(set_list2):
+    if required.issubset(parsed):
         return
 
-    missing = set_list1 - set_list2
+    missing = required - parsed
     print(f"Error: Missing required keys: {missing}", file=sys.stderr)
     sys.exit(1)
 
 
-def ft_typing_config(config_dictionary: Config) -> None:
+def _convert_and_validate_values(config_dictionary: Config) -> None:
     """Convert configuration strings and validate their basic values."""
     config_keys = list(config_dictionary.keys())
-    ft_list_comprehension(REQUIRED_KEYS, config_keys)
+    _require_keys(REQUIRED_KEYS, config_keys)
 
     try:
         for key in config_keys:
@@ -74,7 +74,7 @@ def ft_typing_config(config_dictionary: Config) -> None:
         sys.exit(1)
 
 
-def ft_check_entry_and_exit(
+def _validate_entry_and_exit(
     width: int,
     height: int,
     entry: Coordinate,
@@ -95,7 +95,7 @@ def ft_check_entry_and_exit(
         sys.exit(1)
 
 
-def ft_parser(file_name: str) -> Config:
+def parse_config(file_name: str) -> Config:
     """Read, parse, validate, and return a maze configuration file."""
     try:
         with open(file_name, "r", encoding="utf-8") as file:
@@ -124,8 +124,8 @@ def ft_parser(file_name: str) -> Config:
         print(f"Error reading configuration: {error}", file=sys.stderr)
         sys.exit(1)
 
-    ft_typing_config(config_dictionary)
-    ft_check_entry_and_exit(
+    _convert_and_validate_values(config_dictionary)
+    _validate_entry_and_exit(
         config_dictionary["WIDTH"],
         config_dictionary["HEIGHT"],
         config_dictionary["ENTRY"],

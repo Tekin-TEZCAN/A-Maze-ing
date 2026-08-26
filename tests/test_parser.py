@@ -4,7 +4,7 @@ import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
 
-from parser import Config, ft_parser
+from parser import Config, parse_config
 
 
 class ParserTests(unittest.TestCase):
@@ -15,7 +15,7 @@ class ParserTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory_name:
             config_path = Path(directory_name) / "config.txt"
             config_path.write_text(content, encoding="utf-8")
-            return ft_parser(str(config_path))
+            return parse_config(str(config_path))
 
     def _assert_parse_error(self, content: str, message: str) -> None:
         """Assert invalid config exits with code one and a clean message."""

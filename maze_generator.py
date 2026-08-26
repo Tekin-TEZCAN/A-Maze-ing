@@ -1,7 +1,7 @@
 import sys
 
 from mazegen import MazeGenerator
-from parser import Config, ft_parser
+from parser import Config, parse_config
 from terminal_ui import TerminalUI
 
 
@@ -34,7 +34,7 @@ def main() -> int:
         return 1
 
     try:
-        config = ft_parser(sys.argv[1])
+        config = parse_config(sys.argv[1])
         generate_maze(config)
     except (KeyError, OSError, TypeError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
