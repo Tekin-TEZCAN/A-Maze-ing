@@ -541,6 +541,3 @@ class MazeGenerator:
         else:
             self._carve_braided_maze()
         return self.grid
-
-
-Maze = MazeGenerator
