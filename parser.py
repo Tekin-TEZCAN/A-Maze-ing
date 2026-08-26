@@ -1,8 +1,28 @@
 import sys
-from typing import Any
+from typing import TypedDict, cast
 
-Config = dict[str, Any]
 Coordinate = tuple[int, int]
+
+
+class OptionalConfig(TypedDict, total=False):
+    """Define optional configuration values recognized by the project."""
+
+    SEED: int
+    ALGORITHM: str
+
+
+class Config(OptionalConfig):
+    """Define required typed values returned by the config parser."""
+
+    WIDTH: int
+    HEIGHT: int
+    ENTRY: Coordinate
+    EXIT: Coordinate
+    OUTPUT_FILE: str
+    PERFECT: bool
+
+
+RawConfig = dict[str, str]
 REQUIRED_KEYS = [
     "WIDTH",
     "HEIGHT",
@@ -26,52 +46,53 @@ def _require_keys(required_keys: list[str], parsed_keys: list[str]) -> None:
     sys.exit(1)
 
 
-def _convert_and_validate_values(config_dictionary: Config) -> None:
-    """Convert configuration strings and validate their basic values."""
+def _convert_and_validate_values(config_dictionary: RawConfig) -> Config:
+    """Convert raw configuration strings into a validated typed config."""
     config_keys = list(config_dictionary.keys())
     _require_keys(REQUIRED_KEYS, config_keys)
 
     try:
-        for key in config_keys:
-            if key in ("WIDTH", "HEIGHT", "SEED"):
-                config_dictionary[key] = int(config_dictionary[key])
-            elif key in ("ENTRY", "EXIT"):
-                x_text, y_text = config_dictionary[key].split(",")
-                config_dictionary[key] = (
-                    int(x_text),
-                    int(y_text),
-                )
-            elif key == "PERFECT":
-                if config_dictionary[key] == "True":
-                    config_dictionary[key] = True
-                elif config_dictionary[key] == "False":
-                    config_dictionary[key] = False
-                else:
-                    raise ValueError("PERFECT must be True or False")
+        config = cast(Config, dict(config_dictionary))
+        config["WIDTH"] = int(config_dictionary["WIDTH"])
+        config["HEIGHT"] = int(config_dictionary["HEIGHT"])
+        entry_x, entry_y = config_dictionary["ENTRY"].split(",")
+        exit_x, exit_y = config_dictionary["EXIT"].split(",")
+        config["ENTRY"] = (int(entry_x), int(entry_y))
+        config["EXIT"] = (int(exit_x), int(exit_y))
+        config["OUTPUT_FILE"] = config_dictionary["OUTPUT_FILE"]
+        if config_dictionary["PERFECT"] == "True":
+            config["PERFECT"] = True
+        elif config_dictionary["PERFECT"] == "False":
+            config["PERFECT"] = False
+        else:
+            raise ValueError("PERFECT must be True or False")
+        if "SEED" in config_dictionary:
+            config["SEED"] = int(config_dictionary["SEED"])
     except (AttributeError, IndexError, TypeError, ValueError) as error:
         print(f"Error parsing values: {error}", file=sys.stderr)
         sys.exit(1)
 
-    if config_dictionary["WIDTH"] <= 0:
+    if config["WIDTH"] <= 0:
         print("Error: WIDTH must be a positive integer", file=sys.stderr)
         sys.exit(1)
-    if config_dictionary["HEIGHT"] <= 0:
+    if config["HEIGHT"] <= 0:
         print("Error: HEIGHT must be a positive integer", file=sys.stderr)
         sys.exit(1)
-    if not config_dictionary["OUTPUT_FILE"]:
+    if not config["OUTPUT_FILE"]:
         print("Error: OUTPUT_FILE cannot be empty", file=sys.stderr)
         sys.exit(1)
     maximum_loops = (
-        (config_dictionary["WIDTH"] - 1)
-        * (config_dictionary["HEIGHT"] - 1)
+        (config["WIDTH"] - 1)
+        * (config["HEIGHT"] - 1)
     )
-    if not config_dictionary["PERFECT"] and maximum_loops < 2:
+    if not config["PERFECT"] and maximum_loops < 2:
         print(
             "Error: maze dimensions cannot provide two loops when "
             "PERFECT=False",
             file=sys.stderr,
         )
         sys.exit(1)
+    return config
 
 
 def _validate_entry_and_exit(
@@ -102,7 +123,7 @@ def parse_config(file_name: str) -> Config:
             content = file.read()
 
         configs = content.splitlines()
-        config_dictionary: Config = {}
+        config_dictionary: RawConfig = {}
         for line in configs:
             line = line.strip()
             if not line or line.startswith("#"):
@@ -124,11 +145,11 @@ def parse_config(file_name: str) -> Config:
         print(f"Error reading configuration: {error}", file=sys.stderr)
         sys.exit(1)
 
-    _convert_and_validate_values(config_dictionary)
+    config = _convert_and_validate_values(config_dictionary)
     _validate_entry_and_exit(
-        config_dictionary["WIDTH"],
-        config_dictionary["HEIGHT"],
-        config_dictionary["ENTRY"],
-        config_dictionary["EXIT"],
+        config["WIDTH"],
+        config["HEIGHT"],
+        config["ENTRY"],
+        config["EXIT"],
     )
-    return config_dictionary
+    return config
