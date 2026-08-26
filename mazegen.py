@@ -14,6 +14,8 @@ from collections import deque
 from itertools import pairwise
 from random import Random
 
+__all__ = ["Cell", "MazeGenerator"]
+
 Coordinate = tuple[int, int]
 WallBreaks = dict[Coordinate, tuple[int, int]]
 
@@ -72,7 +74,7 @@ class MazeGenerator:
         self.seed = seed
         self.rng = Random(seed)
         self.forty_two_cells = self._find_forty_two_cells()
-        self.grid = self.ft_create_closed_grid()
+        self.grid = self._create_closed_grid()
 
     @staticmethod
     def _validate_coordinate(name: str, coordinate: object) -> Coordinate:
@@ -214,7 +216,7 @@ class MazeGenerator:
         for i in forty_two_cells:
             self.grid[i[1]][i[0]].is_visited = True
 
-    def ft_create_closed_grid(self) -> list[list[Cell]]:
+    def _create_closed_grid(self) -> list[list[Cell]]:
         """Return a cell grid initialized with all four walls closed."""
         return [
             [Cell(i, j, 15) for i in range(self.width)]
@@ -272,7 +274,7 @@ class MazeGenerator:
 
         return "\n".join(lines)
 
-    def ft_around_vertex(self, cell: Cell) -> list[Coordinate]:
+    def _neighbour_coordinates(self, cell: Cell) -> list[Coordinate]:
         """Return in-bounds cardinal neighbours of a cell."""
         neighbours: list[Coordinate] = []
         if 0 < cell.x:
@@ -285,7 +287,7 @@ class MazeGenerator:
             neighbours.append((cell.x, cell.y + 1))
         return neighbours
 
-    def ft_check_visited(
+    def _unvisited_coordinates(
         self, lst: list[Coordinate]
     ) -> list[Coordinate]:
         """Filter a coordinate list to cells not visited by generation."""
@@ -295,7 +297,7 @@ class MazeGenerator:
                 not_visited.append(i)
         return not_visited
 
-    def ft_wall_breaker(
+    def _open_passage(
         self, current_cell: Cell, next_cell: Cell
     ) -> None:
         """Open the coherent shared wall between two adjacent cells."""
@@ -323,7 +325,7 @@ class MazeGenerator:
         }
         neighbours: list[Coordinate] = []
 
-        for next_x, next_y in self.ft_around_vertex(current):
+        for next_x, next_y in self._neighbour_coordinates(current):
             diff = (next_x - x, next_y - y)
             current_wall, next_wall = wall_pairs[diff]
             next_cell = self.grid[next_y][next_x]
@@ -376,7 +378,7 @@ class MazeGenerator:
             directions.append(direction_letters[difference])
         return "".join(directions)
 
-    def ft_dfs_alg(self) -> None:
+    def _carve_with_dfs(self) -> None:
         """Carve a perfect maze with iterative recursive-backtracker DFS."""
         start_x = self.rng.randint(0, self.width - 1)
         start_y = self.rng.randint(0, self.height - 1)
@@ -392,18 +394,18 @@ class MazeGenerator:
         stack.append(start_cell)
         while stack:
             current_point = stack[-1]
-            neighbours = self.ft_around_vertex(current_point)
-            neighbours = self.ft_check_visited(neighbours)
+            neighbours = self._neighbour_coordinates(current_point)
+            neighbours = self._unvisited_coordinates(neighbours)
             if neighbours:
                 next_x, next_y = self.rng.choice(neighbours)
                 next_point = self.grid[next_y][next_x]
                 stack.append(next_point)
                 next_point.is_visited = True
-                self.ft_wall_breaker(current_point, next_point)
+                self._open_passage(current_point, next_point)
             else:
                 stack.pop()
 
-    def choosing_closed_walls_for_braidmaze(
+    def _closed_braid_candidates(
         self,
         current_cell: Cell,
         around_vertex: list[Coordinate],
@@ -426,24 +428,24 @@ class MazeGenerator:
                     closed_walls.append((x, y))
         return closed_walls
 
-    def ft_braidmaze_algorithm(self) -> None:
+    def _carve_braided_maze(self) -> None:
         """Add safe loops to a DFS maze and reduce its dead ends."""
-        self.ft_dfs_alg()
+        self._carve_with_dfs()
         one_open_wall_list = [7, 11, 13, 14]
         closed_walls: list[Coordinate] = []
         for i in range(self.height):
             for j in range(self.width):
                 current_cell = self.grid[i][j]
                 if current_cell.walls in one_open_wall_list:
-                    around_vertex = self.ft_around_vertex(current_cell)
-                    closed_walls = self.choosing_closed_walls_for_braidmaze(
+                    around_vertex = self._neighbour_coordinates(current_cell)
+                    closed_walls = self._closed_braid_candidates(
                         current_cell,
                         around_vertex,
                     )
                     if closed_walls:
                         x, y = self.rng.choice(closed_walls)
                         next_cell = self.grid[y][x]
-                        self.ft_wall_breaker(current_cell, next_cell)
+                        self._open_passage(current_cell, next_cell)
         self._ensure_minimum_loops(2)
 
     def _count_independent_loops(self) -> int:
@@ -502,7 +504,7 @@ class MazeGenerator:
         for current, next_cell in candidates:
             original_current = current.walls
             original_next = next_cell.walls
-            self.ft_wall_breaker(current, next_cell)
+            self._open_passage(current, next_cell)
             if self._has_open_three_by_three():
                 current.walls = original_current
                 next_cell.walls = original_next
@@ -514,7 +516,7 @@ class MazeGenerator:
             f"Cannot create {minimum} loops without a 3x3 open area"
         )
 
-    def ft_output_file(self) -> None:
+    def write_output(self) -> None:
         """Write the hexadecimal grid and shortest-path footer to disk."""
         grid_lines = [
             "".join(f"{cell.walls:X}" for cell in row)
@@ -534,11 +536,11 @@ class MazeGenerator:
     def generate(self) -> list[list[Cell]]:
         """Reset and generate the maze, then return its cell grid."""
         self.rng = Random(self.seed)
-        self.grid = self.ft_create_closed_grid()
+        self.grid = self._create_closed_grid()
         if self.perfect:
-            self.ft_dfs_alg()
+            self._carve_with_dfs()
         else:
-            self.ft_braidmaze_algorithm()
+            self._carve_braided_maze()
         return self.grid
 
 

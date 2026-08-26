@@ -109,7 +109,7 @@ class TerminalUI:
             new_seed = self.seed_stream.getrandbits(64)
         self.maze.seed = new_seed
         self.maze.generate()
-        self.maze.ft_output_file()
+        self.maze.write_output()
         return new_seed
 
     def cycle_wall_colour(self) -> str:

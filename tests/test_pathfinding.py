@@ -30,7 +30,7 @@ class PathfindingTests(unittest.TestCase):
         """Open the coherent shared wall between adjacent test cells."""
         first_cell = maze.grid[first[1]][first[0]]
         second_cell = maze.grid[second[1]][second[0]]
-        maze.ft_wall_breaker(first_cell, second_cell)
+        maze._open_passage(first_cell, second_cell)
 
     def test_bfs_selects_shorter_of_two_routes(self) -> None:
         """Verify that BFS chooses two steps over a four-step detour."""

@@ -27,7 +27,7 @@ class OutputFormatTests(unittest.TestCase):
                     seed=42,
                 )
                 maze.generate()
-                maze.ft_output_file()
+                maze.write_output()
             content = output_path.read_text(encoding="utf-8")
         return maze, content
 

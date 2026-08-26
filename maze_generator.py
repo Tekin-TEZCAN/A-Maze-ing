@@ -17,7 +17,7 @@ def generate_maze(config: Config) -> MazeGenerator:
         seed=config.get("SEED"),
     )
     maze.generate()
-    maze.ft_output_file()
+    maze.write_output()
     terminal = TerminalUI(maze)
     terminal.display()
     terminal.interaction_loop()

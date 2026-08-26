@@ -177,7 +177,7 @@ class TerminalUITests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output_path = Path(directory) / "maze.txt"
             ui = self._create_ui(output_file=str(output_path))
-            ui.maze.ft_output_file()
+            ui.maze.write_output()
             original_content = output_path.read_text(encoding="utf-8")
 
             ui.handle_command("p")
