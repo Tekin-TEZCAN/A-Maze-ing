@@ -208,7 +208,7 @@ class MazeGenerator:
                     queue.append(neighbour)
         return reachable == corridors
 
-    def _separate_forty_two_cells(self) -> None:
+    def _ft_separate_forty_two_cells(self) -> None:
         """Mark reserved 42 cells as visited before maze generation."""
         forty_two_cells = list(self.get_forty_two_cells())
         for i in forty_two_cells:
@@ -380,7 +380,7 @@ class MazeGenerator:
         """Carve a perfect maze with iterative recursive-backtracker DFS."""
         start_x = self.rng.randint(0, self.width - 1)
         start_y = self.rng.randint(0, self.height - 1)
-        self._separate_forty_two_cells()
+        self._ft_separate_forty_two_cells()
 
         while self.grid[start_y][start_x].is_visited:
             start_x = self.rng.randint(0, self.width - 1)
