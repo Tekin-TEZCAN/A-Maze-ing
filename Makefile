@@ -30,14 +30,14 @@ clean:
 		-prune -exec rm -rf {} +
 
 lint:
-	$(PYTHON) -m flake8 . --exclude=.venv,maze_analyzer.py
+	$(PYTHON) -m flake8 . --exclude=.venv,build,maze_analyzer.py
 	$(PYTHON) -m mypy . \
 		--warn-return-any \
 		--warn-unused-ignores \
 		--ignore-missing-imports \
 		--disallow-untyped-defs \
 		--check-untyped-defs \
-		--exclude='(.venv|maze_analyzer.py)'
+		--exclude='(.venv|build|maze_analyzer.py)'
 
 test: lint
 	$(PYTHON) -m py_compile \
@@ -45,4 +45,4 @@ test: lint
 		tests/test_pathfinding.py
 	$(PYTHON) -m unittest discover -s tests -p 'test_*.py' -v
 	$(PYTHON) -m mypy . --strict \
-		--exclude='(.venv|maze_analyzer.py)'
+		--exclude='(.venv|build|maze_analyzer.py)'
