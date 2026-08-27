@@ -15,7 +15,7 @@ help:
 
 install:
 	python3 -m venv .venv
-	$(PYTHON) -m pip install build flake8 mypy
+	$(PYTHON) -m pip install --editable . build flake8 mypy
 
 run:
 	$(PYTHON) a_maze_ing.py config.txt
