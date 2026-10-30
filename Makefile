@@ -1,8 +1,9 @@
 .DEFAULT_GOAL = help
 
-.PHONY: help install run debug clean lint lint-strict test
+.PHONY: help install run debug clean lint lint-strict test build
 
 PYTHON = .venv/bin/python
+VENV_STAMP = .venv/.installed
 
 help:
 	@echo "Available commands:"
@@ -13,15 +14,20 @@ help:
 	@echo "  make lint     - Run flake8 and mypy checks"
 	@echo "  make lint-strict - Run mypy in strict mode"
 	@echo "  make test     - Run lint, syntax and unit tests"
+	@echo "  make build    - Build the mazegen wheel and sdist into dist/"
+	@echo "Every command except help and clean runs install first if needed."
 
-install:
+$(VENV_STAMP): pyproject.toml
 	python3 -m venv .venv
 	$(PYTHON) -m pip install --editable . build flake8 mypy
+	touch $(VENV_STAMP)
 
-run:
+install: $(VENV_STAMP)
+
+run: $(VENV_STAMP)
 	$(PYTHON) a_maze_ing.py config.txt
 
-debug:
+debug: $(VENV_STAMP)
 	$(PYTHON) -m pdb a_maze_ing.py config.txt
 
 clean:
@@ -35,7 +41,7 @@ clean:
 		-prune -exec rm -rf {} +
 	rm -rf build dist mazegen.egg-info
 
-lint:
+lint: $(VENV_STAMP)
 	$(PYTHON) -m flake8 .
 	$(PYTHON) -m mypy . \
 		--warn-return-any \
@@ -45,7 +51,7 @@ lint:
 		--check-untyped-defs \
 		--exclude='(.venv|build|maze_analyzer.py)'
 
-lint-strict:
+lint-strict: $(VENV_STAMP)
 	$(PYTHON) -m mypy . --strict \
 		--exclude='(.venv|build|maze_analyzer.py)'
 
@@ -55,3 +61,7 @@ test: lint
 		tests/test_*.py
 	$(PYTHON) -m unittest discover -s tests -p 'test_*.py' -v
 	$(MAKE) lint-strict
+
+build: $(VENV_STAMP)
+	$(PYTHON) -m build --outdir dist .
+	rm -rf build mazegen.egg-info

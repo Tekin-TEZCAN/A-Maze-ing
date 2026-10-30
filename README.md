@@ -38,8 +38,11 @@ make debug        # run under pdb
 make lint         # flake8 and mandatory mypy checks
 make lint-strict  # mypy --strict
 make test         # lint, syntax checks, and all unit tests
+make build        # rebuild the mazegen wheel and sdist into dist/
 make clean        # remove caches and build directories (not the root wheel)
 ```
+
+Every command except `make help` and `make clean` creates `.venv` and installs the dependencies automatically if this has not been done yet, so after cloning the repository `make run` alone is enough.
 
 In an interactive terminal, use `P` to show/hide the shortest path, `R` to regenerate with a new seed, `C` to change wall colour, and `Q` to quit.
 
