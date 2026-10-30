@@ -8,7 +8,7 @@ from mazegen import FORTY_TWO_COORDINATES, MazeGenerator
 
 
 class FortyTwoPatternTests(unittest.TestCase):
-    """Test the shape, walls, visibility, and protected pattern cells."""
+    """Test the 42 pattern shape, walls, visibility and placement."""
 
     def _create(
         self,
@@ -16,7 +16,7 @@ class FortyTwoPatternTests(unittest.TestCase):
         entry: tuple[int, int] = (0, 0),
         exit_point: tuple[int, int] = (11, 9),
     ) -> MazeGenerator:
-        """Create a standard generated maze while capturing console output."""
+        """Create a generated maze while hiding console output."""
         with redirect_stdout(io.StringIO()):
             maze = MazeGenerator(
                 width=12,
@@ -41,7 +41,7 @@ class FortyTwoPatternTests(unittest.TestCase):
         }
 
     def test_pattern_shape_is_preserved_after_placement(self) -> None:
-        """Verify that placement only translates the required 42 shape."""
+        """Verify placement only moves the required 42 shape."""
         maze = self._create(perfect=True)
         pattern = maze.get_forty_two_cells()
 
@@ -57,7 +57,7 @@ class FortyTwoPatternTests(unittest.TestCase):
         self.assertEqual(maze.render_ascii().count("###"), len(pattern))
 
     def test_pattern_avoids_required_non_perfect_corridors(self) -> None:
-        """Verify corners, centre, entry, and exit stay outside the pattern."""
+        """Verify corners, centre, entry and exit avoid the 42."""
         maze = self._create(perfect=False, entry=(1, 1), exit_point=(10, 8))
         protected = {
             maze.entry,
@@ -72,14 +72,14 @@ class FortyTwoPatternTests(unittest.TestCase):
         self.assertTrue(maze.get_forty_two_cells().isdisjoint(protected))
 
     def test_pattern_avoids_entry_and_exit_in_perfect_mode(self) -> None:
-        """Verify perfect-mode placement protects both endpoint cells."""
+        """Verify perfect mode keeps entry and exit off the 42."""
         maze = self._create(perfect=True, entry=(5, 4), exit_point=(6, 5))
 
         self.assertNotIn(maze.entry, maze.get_forty_two_cells())
         self.assertNotIn(maze.exit, maze.get_forty_two_cells())
 
     def test_small_maze_omits_pattern_with_console_message(self) -> None:
-        """Verify undersized mazes omit the pattern and inform the user."""
+        """Verify small mazes omit the 42 and print an error."""
         output = io.StringIO()
         with redirect_stderr(output):
             maze = MazeGenerator(

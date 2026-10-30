@@ -12,7 +12,7 @@ class ConstructorValidationTests(unittest.TestCase):
     """Test validation at the reusable MazeGenerator API boundary."""
 
     def _create(self, **changes: object) -> MazeGenerator:
-        """Construct a generator after applying selected parameter changes."""
+        """Create a generator with selected parameter changes."""
         parameters: dict[str, Any] = {
             "width": 8,
             "height": 8,
@@ -27,26 +27,26 @@ class ConstructorValidationTests(unittest.TestCase):
             return MazeGenerator(**parameters)
 
     def test_valid_parameters_create_grid(self) -> None:
-        """Verify that valid public parameters create the requested grid."""
+        """Verify valid parameters create the requested grid."""
         maze = self._create()
 
         self.assertEqual(len(maze.grid), 8)
         self.assertEqual(len(maze.grid[0]), 8)
 
     def test_non_positive_dimensions_are_rejected(self) -> None:
-        """Verify that empty or negative dimensions cannot create a maze."""
+        """Verify zero or negative dimensions are rejected."""
         for changes in ({"width": 0}, {"height": -1}):
             with self.subTest(changes=changes):
                 with self.assertRaisesRegex(ValueError, "must be positive"):
                     self._create(**changes)
 
     def test_boolean_dimension_is_rejected(self) -> None:
-        """Verify that bool is not accepted through its int subclassing."""
+        """Verify bool is not accepted as an int dimension."""
         with self.assertRaisesRegex(TypeError, "must be integers"):
             self._create(width=True)
 
     def test_invalid_coordinates_are_rejected(self) -> None:
-        """Verify coordinate shape, bounds, and distinctness constraints."""
+        """Verify coordinate shape, bounds and distinctness."""
         invalid_cases = (
             ({"entry": [0, 0]}, TypeError, "tuple of two integers"),
             ({"exit": (8, 7)}, ValueError, "outside the maze"),
@@ -58,7 +58,7 @@ class ConstructorValidationTests(unittest.TestCase):
                     self._create(**changes)
 
     def test_invalid_option_types_are_rejected(self) -> None:
-        """Verify strict types for output path, mode, and optional seed."""
+        """Verify strict types for output path, mode and seed."""
         invalid_cases = (
             ({"output_file": 42}, "output_file must be a string"),
             ({"perfect": 1}, "perfect must be a boolean"),

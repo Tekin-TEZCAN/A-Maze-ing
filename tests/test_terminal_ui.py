@@ -12,7 +12,7 @@ from terminal_ui import CLEAR_SCREEN, TerminalUI
 
 
 class TerminalUITests(unittest.TestCase):
-    """Test terminal path visibility state and toggle command handling."""
+    """Test terminal rendering state and command handling."""
 
     def _create_ui(
         self,
@@ -39,7 +39,7 @@ class TerminalUITests(unittest.TestCase):
         )
 
     def test_path_is_visible_initially(self) -> None:
-        """Verify the initial UI preserves the existing visible-path view."""
+        """Verify the shortest path is visible at start."""
         ui = self._create_ui()
 
         self.assertTrue(ui.show_solution)
@@ -68,14 +68,14 @@ class TerminalUITests(unittest.TestCase):
         self.assertIn("...", ui.render_maze())
 
     def test_unknown_command_does_not_change_state(self) -> None:
-        """Verify unsupported input is rejected without a state change."""
+        """Verify unknown input is rejected without changes."""
         ui = self._create_ui()
 
         self.assertFalse(ui.handle_command("unknown"))
         self.assertTrue(ui.show_solution)
 
     def test_r_command_regenerates_with_new_seed(self) -> None:
-        """Verify regeneration changes seed and grid but preserves UI state."""
+        """Verify R changes seed and grid but keeps UI state."""
         ui = self._create_ui()
         ui.toggle_path()
         original_seed = ui.maze.seed
@@ -98,7 +98,7 @@ class TerminalUITests(unittest.TestCase):
         self.assertIn(f"Seed: {ui.maze.seed}", ui.render())
 
     def test_regenerate_seed_sequence_is_reproducible(self) -> None:
-        """Verify equal initial seeds produce equal regenerate sequences."""
+        """Verify equal seeds give equal regenerate sequences."""
         first = self._create_ui()
         second = self._create_ui()
 
@@ -112,7 +112,7 @@ class TerminalUITests(unittest.TestCase):
         )
 
     def test_c_command_cycles_wall_colour(self) -> None:
-        """Verify the colour command changes only ANSI wall presentation."""
+        """Verify C changes only the ANSI wall colour."""
         ui = self._create_ui(colour_enabled=True)
         original_grid = [
             [cell.walls for cell in row]
@@ -129,7 +129,7 @@ class TerminalUITests(unittest.TestCase):
         )
 
     def test_no_colour_fallback_returns_plain_ascii(self) -> None:
-        """Verify disabled colour produces an ANSI-free maze rendering."""
+        """Verify disabled colour renders without ANSI codes."""
         ui = self._create_ui(colour_enabled=False)
 
         self.assertNotIn("\033[", ui.render_maze())
@@ -139,7 +139,7 @@ class TerminalUITests(unittest.TestCase):
         )
 
     def test_non_interactive_loop_never_reads_input(self) -> None:
-        """Verify a non-TTY session returns without blocking for input."""
+        """Verify a non-TTY session never waits for input."""
         ui = self._create_ui(interactive=False)
 
         with patch("builtins.input") as mocked_input:
@@ -148,7 +148,7 @@ class TerminalUITests(unittest.TestCase):
         mocked_input.assert_not_called()
 
     def test_interactive_loop_applies_commands_until_quit(self) -> None:
-        """Verify an interactive command sequence updates each UI state."""
+        """Verify interactive commands update each UI state."""
         ui = self._create_ui(interactive=True)
         initial_seed = ui.maze.seed
         output = io.StringIO()
@@ -168,7 +168,7 @@ class TerminalUITests(unittest.TestCase):
         self.assertEqual(output.getvalue().count(CLEAR_SCREEN), 3)
 
     def test_screen_is_cleared_only_before_redraws(self) -> None:
-        """Verify the first view and rejected commands keep prior output."""
+        """Verify the first view and errors are not cleared."""
         ui = self._create_ui(interactive=True)
         output = io.StringIO()
 
@@ -186,7 +186,7 @@ class TerminalUITests(unittest.TestCase):
         self.assertFalse(text.startswith(CLEAR_SCREEN))
 
     def test_interactive_loop_handles_closed_input(self) -> None:
-        """Verify EOF exits an interactive session without an exception."""
+        """Verify EOF ends an interactive session cleanly."""
         ui = self._create_ui(interactive=True)
 
         with patch("builtins.input", side_effect=EOFError):
@@ -194,7 +194,7 @@ class TerminalUITests(unittest.TestCase):
                 ui.interaction_loop()
 
     def test_commands_keep_output_and_ui_state_synchronized(self) -> None:
-        """Verify only regeneration refreshes the serialized maze file."""
+        """Verify only regeneration rewrites the output file."""
         with tempfile.TemporaryDirectory() as directory:
             output_path = Path(directory) / "maze.txt"
             ui = self._create_ui(output_file=str(output_path))

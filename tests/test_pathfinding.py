@@ -11,7 +11,7 @@ class PathfindingTests(unittest.TestCase):
     """Test shortest-path selection, encoding, and unreachable exits."""
 
     def _closed_maze(self) -> MazeGenerator:
-        """Return a small fully closed maze for controlled graph tests."""
+        """Return a small fully closed maze for graph tests."""
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             return MazeGenerator(
                 width=3,
@@ -49,7 +49,7 @@ class PathfindingTests(unittest.TestCase):
         self.assertEqual(maze.solution_directions(), "EE")
 
     def test_unreachable_exit_raises_value_error(self) -> None:
-        """Verify that solving a closed maze reports an unreachable exit."""
+        """Verify a closed maze reports an unreachable exit."""
         maze = self._closed_maze()
 
         with self.assertRaisesRegex(ValueError, "No path exists"):

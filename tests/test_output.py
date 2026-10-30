@@ -12,7 +12,7 @@ from mazegen import Coordinate, MazeGenerator
 
 
 class OutputFormatTests(unittest.TestCase):
-    """Test exact hexadecimal grid and shortest-path footer serialization."""
+    """Test the hexadecimal grid and shortest-path footer output."""
 
     def _write_output(self) -> tuple[MazeGenerator, str]:
         """Generate one maze and return its serialized UTF-8 content."""
@@ -35,7 +35,7 @@ class OutputFormatTests(unittest.TestCase):
 
     @staticmethod
     def _parse_grid(lines: list[str], height: int) -> list[list[int]]:
-        """Convert serialized hexadecimal rows back to integer wall masks."""
+        """Convert hexadecimal rows back to integer wall masks."""
         return [
             [int(character, 16) for character in line]
             for line in lines[:height]
@@ -46,7 +46,7 @@ class OutputFormatTests(unittest.TestCase):
         grid: list[list[int]],
         coordinate: Coordinate,
     ) -> list[Coordinate]:
-        """Return coherent open neighbours from a serialized wall grid."""
+        """Return open neighbours from a serialized wall grid."""
         height = len(grid)
         width = len(grid[0])
         x, y = coordinate
@@ -75,7 +75,7 @@ class OutputFormatTests(unittest.TestCase):
         entry: Coordinate,
         exit_point: Coordinate,
     ) -> int:
-        """Return an independent BFS distance over serialized wall masks."""
+        """Return a BFS distance computed from the wall masks."""
         distances = {entry: 0}
         queue: deque[Coordinate] = deque([entry])
         while queue:
@@ -89,7 +89,7 @@ class OutputFormatTests(unittest.TestCase):
         raise AssertionError("serialized exit is unreachable")
 
     def test_exact_line_layout_and_final_newline(self) -> None:
-        """Verify grid, blank separator, footer lines, and final newline."""
+        """Verify grid, blank line, footer and final newline."""
         maze, content = self._write_output()
         lines = content.splitlines()
 
@@ -101,7 +101,7 @@ class OutputFormatTests(unittest.TestCase):
         self.assertRegex(lines[maze.height + 3], r"^[NESW]*$")
 
     def test_grid_uses_one_uppercase_hex_digit_per_cell(self) -> None:
-        """Verify row sizes, hexadecimal alphabet, and serialized bitmasks."""
+        """Verify row sizes, hex digits and serialized bitmasks."""
         maze, content = self._write_output()
         grid_lines = content.splitlines()[:maze.height]
 
@@ -116,7 +116,7 @@ class OutputFormatTests(unittest.TestCase):
         self.assertEqual(self._parse_grid(grid_lines, maze.height), expected)
 
     def test_footer_path_is_valid_and_bfs_shortest(self) -> None:
-        """Verify every saved direction and its independent BFS distance."""
+        """Verify the saved path is valid and BFS-shortest."""
         maze, content = self._write_output()
         lines = content.splitlines()
         grid = self._parse_grid(lines, maze.height)

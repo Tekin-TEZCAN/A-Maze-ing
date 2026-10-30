@@ -16,10 +16,10 @@ ENTRY_POINT = PROJECT_ROOT / "a_maze_ing.py"
 
 
 class CLITests(unittest.TestCase):
-    """Test real command-line exit codes and user-facing error handling."""
+    """Test command-line exit codes and user-facing errors."""
 
     def _run(self, *arguments: str) -> subprocess.CompletedProcess[str]:
-        """Run the public CLI in a captured non-interactive subprocess."""
+        """Run the CLI in a captured non-interactive subprocess."""
         return subprocess.run(
             [sys.executable, str(ENTRY_POINT), *arguments],
             cwd=PROJECT_ROOT,
@@ -56,27 +56,27 @@ class CLITests(unittest.TestCase):
         self,
         result: subprocess.CompletedProcess[str],
     ) -> None:
-        """Assert a failed CLI process reports an error without traceback."""
+        """Assert a failed CLI run reports an error, no traceback."""
         self.assertNotEqual(result.returncode, 0)
         self.assertTrue(result.stderr.strip())
         self.assertNotIn("Traceback", result.stderr)
 
     def test_missing_argument_returns_usage_error(self) -> None:
-        """Verify invocation without config exits non-zero with usage."""
+        """Verify a missing argument exits non-zero with usage."""
         result = self._run()
 
         self.assert_clean_error(result)
         self.assertIn("Usage:", result.stderr)
 
     def test_missing_config_file_returns_clean_error(self) -> None:
-        """Verify a missing config path exits non-zero without traceback."""
+        """Verify a missing config file exits without traceback."""
         result = self._run("/tmp/a-maze-ing-missing-config.txt")
 
         self.assert_clean_error(result)
         self.assertIn("not found", result.stderr)
 
     def test_bad_config_syntax_returns_clean_error(self) -> None:
-        """Verify malformed config syntax produces a controlled failure."""
+        """Verify bad config syntax fails with a clean error."""
         with tempfile.TemporaryDirectory() as directory_name:
             directory = Path(directory_name)
             config_path = directory / "bad-config.txt"
@@ -88,7 +88,7 @@ class CLITests(unittest.TestCase):
         self.assertIn("Error reading configuration", result.stderr)
 
     def test_output_write_error_returns_clean_error(self) -> None:
-        """Verify an invalid output target is reported without traceback."""
+        """Verify an invalid output path is reported cleanly."""
         with tempfile.TemporaryDirectory() as directory_name:
             directory = Path(directory_name)
             config_path = self._write_config(directory, directory)
@@ -99,7 +99,7 @@ class CLITests(unittest.TestCase):
         self.assertIn("Error:", result.stderr)
 
     def test_valid_config_exits_zero_and_writes_output(self) -> None:
-        """Verify the public CLI succeeds and creates its requested output."""
+        """Verify a valid run exits zero and writes the output."""
         with tempfile.TemporaryDirectory() as directory_name:
             directory = Path(directory_name)
             output_path = directory / "maze.txt"
@@ -116,7 +116,7 @@ class CLITests(unittest.TestCase):
         self.assertIn("=== A-Maze-ing ===", result.stdout)
 
     def test_too_small_maze_reports_pattern_error_and_succeeds(self) -> None:
-        """Verify an undersized maze reports the 42 error but still runs."""
+        """Verify a small maze reports the 42 error but still runs."""
         with tempfile.TemporaryDirectory() as directory_name:
             directory = Path(directory_name)
             output_path = directory / "maze.txt"

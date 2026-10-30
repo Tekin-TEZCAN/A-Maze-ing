@@ -9,7 +9,7 @@ from mazegen import Coordinate, MazeGenerator
 
 
 class MazeStructureTests(unittest.TestCase):
-    """Test graph and wall invariants required in both generation modes."""
+    """Test graph and wall invariants required in both modes."""
 
     def _generate(
         self,
@@ -34,7 +34,7 @@ class MazeStructureTests(unittest.TestCase):
 
     @staticmethod
     def _corridors(maze: MazeGenerator) -> set[Coordinate]:
-        """Return every coordinate not reserved by the closed pattern."""
+        """Return every coordinate outside the 42 pattern."""
         pattern = maze.get_forty_two_cells()
         return {
             (x, y)
@@ -69,7 +69,7 @@ class MazeStructureTests(unittest.TestCase):
         return neighbours
 
     def _reachable(self, maze: MazeGenerator) -> set[Coordinate]:
-        """Return corridor coordinates reachable from the maze entry by BFS."""
+        """Return corridor cells reachable from the entry by BFS."""
         reachable = {maze.entry}
         queue: deque[Coordinate] = deque([maze.entry])
         while queue:
@@ -81,7 +81,7 @@ class MazeStructureTests(unittest.TestCase):
         return reachable
 
     def _loop_count(self, maze: MazeGenerator) -> int:
-        """Calculate the connected corridor graph's independent loop count."""
+        """Return the number of independent loops in corridors."""
         corridors = self._corridors(maze)
         edge_count = sum(
             len(self._open_neighbours(maze, coordinate))
@@ -91,7 +91,7 @@ class MazeStructureTests(unittest.TestCase):
 
     @staticmethod
     def _walls_are_coherent(maze: MazeGenerator) -> bool:
-        """Return whether every neighbour pair agrees on its shared wall."""
+        """Return whether neighbours agree on every shared wall."""
         horizontal = all(
             bool(maze.grid[y][x].walls & 2)
             == bool(maze.grid[y][x + 1].walls & 8)
@@ -135,7 +135,7 @@ class MazeStructureTests(unittest.TestCase):
         return False
 
     def test_shared_walls_and_outer_borders_are_closed(self) -> None:
-        """Verify wall coherence and all four closed external borders."""
+        """Verify coherent walls and closed outer borders."""
         for perfect in (True, False):
             with self.subTest(perfect=perfect):
                 maze = self._generate(perfect)
@@ -155,14 +155,14 @@ class MazeStructureTests(unittest.TestCase):
                 self.assertTrue(all(row[-1].walls & 2 for row in maze.grid))
 
     def test_perfect_mode_is_a_connected_tree(self) -> None:
-        """Verify all corridors are connected without independent loops."""
+        """Verify corridors are connected and have no loops."""
         maze = self._generate(perfect=True)
 
         self.assertEqual(self._reachable(maze), self._corridors(maze))
         self.assertEqual(self._loop_count(maze), 0)
 
     def test_non_perfect_mode_meets_gameplay_structure(self) -> None:
-        """Verify connectivity, routes, dead ends, and required corridors."""
+        """Verify connectivity, loops, dead ends and open cells."""
         maze = self._generate(perfect=False)
         reachable = self._reachable(maze)
         required = {

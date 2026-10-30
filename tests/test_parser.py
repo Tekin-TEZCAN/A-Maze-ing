@@ -10,7 +10,7 @@ from parser import Config, parse_config
 
 
 class ParserTests(unittest.TestCase):
-    """Test configuration grammar, conversion, and validation edge cases."""
+    """Test config grammar, conversion and validation edge cases."""
 
     def _parse(self, content: str) -> Config:
         """Parse config text through a temporary UTF-8 file."""
@@ -20,7 +20,7 @@ class ParserTests(unittest.TestCase):
             return parse_config(str(config_path))
 
     def _assert_parse_error(self, content: str, message: str) -> None:
-        """Assert invalid config exits with code one and a clean message."""
+        """Assert invalid config exits with code 1 and a message."""
         error_output = io.StringIO()
         with redirect_stderr(error_output):
             with self.assertRaises(SystemExit) as raised:
@@ -32,7 +32,7 @@ class ParserTests(unittest.TestCase):
 
     @staticmethod
     def _valid_config(**changes: str) -> str:
-        """Return valid config text after applying selected string values."""
+        """Return valid config text with selected values changed."""
         values = {
             "WIDTH": "8",
             "HEIGHT": "6",
@@ -46,7 +46,7 @@ class ParserTests(unittest.TestCase):
         return "".join(f"{key}={value}\n" for key, value in values.items())
 
     def test_comments_whitespace_and_types_are_parsed(self) -> None:
-        """Verify ignored lines, trimmed values, and typed conversions."""
+        """Verify ignored lines, trimming and type conversions."""
         content = (
             "\n# default maze\n"
             " WIDTH = 8 \n"
@@ -101,7 +101,7 @@ class ParserTests(unittest.TestCase):
         )
 
     def test_each_required_key_is_enforced(self) -> None:
-        """Verify omission of any mandatory key causes a clean failure."""
+        """Verify a missing mandatory key fails cleanly."""
         required = (
             "WIDTH",
             "HEIGHT",
@@ -120,7 +120,7 @@ class ParserTests(unittest.TestCase):
                 self._assert_parse_error(content, "Missing required keys")
 
     def test_duplicate_empty_and_malformed_keys_are_rejected(self) -> None:
-        """Verify invalid KEY=VALUE grammar is rejected before conversion."""
+        """Verify invalid KEY=VALUE lines are rejected."""
         cases = (
             (self._valid_config() + "WIDTH=9\n", "duplicate"),
             ("=value\n" + self._valid_config(), "key cannot be empty"),
@@ -131,7 +131,7 @@ class ParserTests(unittest.TestCase):
                 self._assert_parse_error(content, message)
 
     def test_invalid_numeric_values_are_rejected(self) -> None:
-        """Verify integer fields reject text and out-of-range dimensions."""
+        """Verify integers reject text and out-of-range sizes."""
         cases = (
             ({"WIDTH": "wide"}, "invalid literal"),
             ({"HEIGHT": "0"}, "HEIGHT must be a positive integer"),
@@ -176,7 +176,7 @@ class ParserTests(unittest.TestCase):
                 )
 
     def test_perfect_and_output_values_are_strict(self) -> None:
-        """Verify boolean spelling and non-empty output filename rules."""
+        """Verify PERFECT spelling and non-empty OUTPUT_FILE."""
         cases = (
             ({"PERFECT": "true"}, "PERFECT must be True or False"),
             ({"PERFECT": "1"}, "PERFECT must be True or False"),
