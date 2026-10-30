@@ -41,13 +41,13 @@ class TerminalUI:
         )
         self.wall_colour_index = 0
         self.interactive = (
-            self._terminal_is_interactive()
+            self.terminal_is_interactive()
             if interactive is None
             else interactive
         )
 
     @staticmethod
-    def _terminal_is_interactive() -> bool:
+    def terminal_is_interactive() -> bool:
         """Return whether stdin and stdout are both a TTY."""
         return sys.stdin.isatty() and sys.stdout.isatty()
 

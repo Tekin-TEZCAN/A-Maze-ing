@@ -9,6 +9,8 @@ from terminal_ui import TerminalUI
 
 def generate_maze(config: Config) -> MazeGenerator:
     """Generate, save, display, and return a configured maze."""
+    if TerminalUI.terminal_is_interactive():
+        TerminalUI.clear_screen()
     maze = MazeGenerator(
         width=config["WIDTH"],
         height=config["HEIGHT"],
