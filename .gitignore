@@ -2,32 +2,42 @@
 __pycache__/
 *.py[cod]
 
+# Virtual environments
 .venv/
 venv/
 env/
+.python-version
 
+# Tool caches and reports
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
+.tox/
+.nox/
 .coverage
 coverage.xml
 htmlcov/
 
+# Build artifacts (the root mazegen-*.whl is tracked on purpose)
 build/
 dist/
 *.egg-info/
-# *.whl
-# *.tar.gz
+.eggs/
 
+# Editors and OS files
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
-
 .DS_Store
 Thumbs.db
 
+# Generated maze output
 maze.txt
+
+# Subject material and local backups (not part of the submission)
 maze_analyzer.py
+a_maze_ing_subject.md
 subject_files/
+*.bundle
