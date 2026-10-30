@@ -13,7 +13,7 @@ Two generation modes are supported:
 
 In both modes the maze has closed external borders, coherent shared walls, no 3x3 open area, and a visible "42" drawn with fully closed cells when the maze is large enough (at least 7x5). The generation logic lives in a reusable, pip-installable module named `mazegen`.
 
-## Requirements and installation
+## Instructions
 
 - Python 3.10 or later
 - `venv` and `pip`
