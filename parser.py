@@ -1,3 +1,6 @@
+"""Read, convert and validate A-Maze-ing configuration files."""
+
+import os
 import sys
 from typing import TypedDict, cast
 
@@ -140,7 +143,7 @@ def _validate_entry_and_exit(
 def parse_config(file_name: str) -> Config:
     """Read, parse, validate, and return a maze configuration file."""
     try:
-        with open(file_name, "r", encoding="utf-8") as file:
+        with open(file_name, "r", encoding="utf-8-sig") as file:
             content = file.read()
 
         configs = content.splitlines()
@@ -177,4 +180,10 @@ def parse_config(file_name: str) -> Config:
         config["ENTRY"],
         config["EXIT"],
     )
+    if os.path.realpath(config["OUTPUT_FILE"]) == os.path.realpath(file_name):
+        print(
+            "Error: OUTPUT_FILE cannot be the configuration file itself",
+            file=sys.stderr,
+        )
+        sys.exit(1)
     return config

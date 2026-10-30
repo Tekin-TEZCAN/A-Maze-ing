@@ -1,3 +1,5 @@
+"""Render a maze in the terminal and handle user interactions."""
+
 import os
 import re
 import sys

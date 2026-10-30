@@ -1,3 +1,5 @@
+"""Connect configuration parsing, maze generation and terminal display."""
+
 import sys
 
 from mazegen import MazeGenerator
