@@ -23,6 +23,7 @@ class Config(OptionalConfig):
 
 
 RawConfig = dict[str, str]
+MAX_DIMENSION = 1000
 REQUIRED_KEYS = [
     "WIDTH",
     "HEIGHT",
@@ -91,6 +92,13 @@ def _convert_and_validate_values(config_dictionary: RawConfig) -> Config:
     if config["HEIGHT"] <= 0:
         print("Error: HEIGHT must be a positive integer", file=sys.stderr)
         sys.exit(1)
+    for key in ("WIDTH", "HEIGHT"):
+        if config[key] > MAX_DIMENSION:
+            print(
+                f"Error: {key} must be at most {MAX_DIMENSION}",
+                file=sys.stderr,
+            )
+            sys.exit(1)
     if not config["OUTPUT_FILE"]:
         print("Error: OUTPUT_FILE cannot be empty", file=sys.stderr)
         sys.exit(1)

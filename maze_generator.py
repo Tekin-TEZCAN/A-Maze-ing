@@ -39,6 +39,9 @@ def main() -> int:
     except (KeyError, OSError, TypeError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
+    except KeyboardInterrupt:
+        print("\nError: interrupted by user", file=sys.stderr)
+        return 130
     return 0
 
 

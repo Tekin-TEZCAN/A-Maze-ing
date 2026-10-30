@@ -98,12 +98,14 @@ class ParserTests(unittest.TestCase):
                 self._assert_parse_error(content, message)
 
     def test_invalid_numeric_values_are_rejected(self) -> None:
-        """Verify integer fields reject text and non-positive dimensions."""
+        """Verify integer fields reject text and out-of-range dimensions."""
         cases = (
             ({"WIDTH": "wide"}, "invalid literal"),
             ({"HEIGHT": "0"}, "HEIGHT must be a positive integer"),
             ({"WIDTH": "-1"}, "WIDTH must be a positive integer"),
             ({"SEED": "random"}, "invalid literal"),
+            ({"WIDTH": "1001"}, "WIDTH must be at most 1000"),
+            ({"HEIGHT": "100000"}, "HEIGHT must be at most 1000"),
         )
         for changes, message in cases:
             with self.subTest(changes=changes):

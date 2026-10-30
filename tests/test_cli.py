@@ -1,8 +1,13 @@
+import io
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
+from unittest.mock import patch
+
+from maze_generator import main
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ENTRY_POINT = PROJECT_ROOT / "a_maze_ing.py"
@@ -129,6 +134,23 @@ class CLITests(unittest.TestCase):
             )
             self.assertNotIn("Traceback", result.stderr)
             self.assertTrue(output_path.is_file())
+
+    def test_keyboard_interrupt_exits_without_traceback(self) -> None:
+        """Verify Ctrl+C during generation ends with a short message."""
+        error_output = io.StringIO()
+        with (
+            patch.object(sys, "argv", ["a_maze_ing.py", "config.txt"]),
+            patch(
+                "maze_generator.parse_config",
+                side_effect=KeyboardInterrupt,
+            ),
+            redirect_stderr(error_output),
+        ):
+            exit_code = main()
+
+        self.assertEqual(exit_code, 130)
+        self.assertIn("interrupted by user", error_output.getvalue())
+        self.assertNotIn("Traceback", error_output.getvalue())
 
 
 if __name__ == "__main__":

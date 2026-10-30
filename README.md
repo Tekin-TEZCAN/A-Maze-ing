@@ -52,15 +52,15 @@ The configuration file contains one `KEY=VALUE` pair per line. Empty lines and l
 
 | Key           | Required | Format                       | Example                |
 |---------------|----------|------------------------------|------------------------|
-| `WIDTH`       | yes      | positive integer (cells)     | `WIDTH=20`             |
-| `HEIGHT`      | yes      | positive integer (cells)     | `HEIGHT=15`            |
+| `WIDTH`       | yes      | integer from 1 to 1000       | `WIDTH=20`             |
+| `HEIGHT`      | yes      | integer from 1 to 1000       | `HEIGHT=15`            |
 | `ENTRY`       | yes      | `x,y`, inside the maze       | `ENTRY=0,0`            |
 | `EXIT`        | yes      | `x,y`, inside, not `ENTRY`   | `EXIT=19,14`           |
 | `OUTPUT_FILE` | yes      | non-empty file path          | `OUTPUT_FILE=maze.txt` |
 | `PERFECT`     | yes      | `True` or `False`            | `PERFECT=False`        |
 | `SEED`        | no       | integer; random when omitted | `SEED=42`              |
 
-With `PERFECT=False`, the dimensions must allow at least two loops, i.e. `(WIDTH - 1) * (HEIGHT - 1) >= 2`. Any invalid value prints a clear `Error: ...` message on stderr and exits with status `1`.
+With `PERFECT=False`, the dimensions must allow at least two loops, i.e. `(WIDTH - 1) * (HEIGHT - 1) >= 2`. Any invalid value prints a clear `Error: ...` message on stderr and exits with status `1`. Pressing `Ctrl+C` stops the program with a short message instead of a traceback.
 
 The default configuration is `config.txt`.
 
