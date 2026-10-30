@@ -1,48 +1,4 @@
-"""Provide the reusable maze generator and its cell representation.
-
-Basic usage::
-
-    from mazegen import MazeGenerator
-
-    maze = MazeGenerator(
-        width=20,
-        height=15,
-        entry=(0, 0),
-        exit=(19, 14),
-        output_file="maze.txt",
-        perfect=True,
-        seed=42,
-    )
-    grid = maze.generate()
-    path = maze.solve()
-    print(maze.render_ascii(show_solution=True))
-    maze.write_output()
-
-Custom parameters:
-
-- ``width`` and ``height``: maze size in cells (positive integers).
-- ``entry`` and ``exit``: distinct ``(x, y)`` cells inside the maze.
-- ``output_file``: path used by ``write_output()``.
-- ``perfect``: ``True`` for a single-path maze, ``False`` for a playable
-  board with loops, open corners and centre, and very few dead ends.
-- ``seed``: integer for a reproducible maze, ``None`` for a random one.
-  Set ``maze.seed`` and call ``generate()`` again for a new maze.
-
-Invalid parameters raise ``TypeError`` or ``ValueError``.
-
-Accessing the structure:
-
-- ``maze.grid[y][x]`` is a ``Cell`` with ``x``, ``y`` and ``walls``.
-- ``walls`` is a bitmask of closed walls: ``1`` North, ``2`` East,
-  ``4`` South, ``8`` West.
-- ``maze.get_forty_two_cells()`` returns the fully closed "42" cells
-  (empty when the maze is smaller than 7x5).
-
-Accessing a solution:
-
-- ``maze.solve()`` returns the shortest path as ``(x, y)`` coordinates.
-- ``maze.solution_directions()`` returns it as ``N``/``E``/``S``/``W``.
-"""
+"""Generate, solve and write reusable mazes (see README.md)."""
 
 import sys
 from collections import deque
