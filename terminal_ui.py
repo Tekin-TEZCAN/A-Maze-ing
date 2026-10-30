@@ -6,6 +6,7 @@ from random import Random
 from mazegen import MazeGenerator
 
 ANSI_RESET = "\033[0m"
+CLEAR_SCREEN = "\033[2J\033[H"
 WALL_COLOURS = (
     ("white", "\033[37m"),
     ("red", "\033[31m"),
@@ -97,6 +98,11 @@ class TerminalUI:
         """Print the complete terminal view."""
         print(self.render())
 
+    @staticmethod
+    def clear_screen() -> None:
+        """Clear the terminal and move the cursor to the top-left corner."""
+        print(CLEAR_SCREEN, end="", flush=True)
+
     def toggle_path(self) -> bool:
         """Invert and return the shortest-path visibility state."""
         self.show_solution = not self.show_solution
@@ -146,6 +152,7 @@ class TerminalUI:
             if command == "q":
                 return
             if self.handle_command(command):
+                self.clear_screen()
                 self.display()
             else:
                 print("Unknown command. Use P, R, C, or Q.")

@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from mazegen import MazeGenerator
-from terminal_ui import TerminalUI
+from terminal_ui import CLEAR_SCREEN, TerminalUI
 
 
 class TerminalUITests(unittest.TestCase):
@@ -163,6 +163,25 @@ class TerminalUITests(unittest.TestCase):
         self.assertEqual(ui.wall_colour, "red")
         self.assertNotEqual(ui.maze.seed, initial_seed)
         self.assertIn("R: Regenerate with a new seed", output.getvalue())
+        self.assertEqual(output.getvalue().count(CLEAR_SCREEN), 3)
+
+    def test_screen_is_cleared_only_before_redraws(self) -> None:
+        """Verify the first view and rejected commands keep prior output."""
+        ui = self._create_ui(interactive=True)
+        output = io.StringIO()
+
+        with patch("builtins.input", side_effect=["x", "p", "q"]):
+            with redirect_stdout(output):
+                ui.display()
+                ui.interaction_loop()
+
+        text = output.getvalue()
+        self.assertEqual(text.count(CLEAR_SCREEN), 1)
+        self.assertLess(
+            text.index("Unknown command"),
+            text.index(CLEAR_SCREEN),
+        )
+        self.assertFalse(text.startswith(CLEAR_SCREEN))
 
     def test_interactive_loop_handles_closed_input(self) -> None:
         """Verify EOF exits an interactive session without an exception."""
