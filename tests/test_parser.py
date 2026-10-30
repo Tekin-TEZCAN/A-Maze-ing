@@ -1,3 +1,5 @@
+"""Tests for configuration file parsing and validation."""
+
 import io
 import tempfile
 import unittest
@@ -66,6 +68,37 @@ class ParserTests(unittest.TestCase):
         self.assertIs(config["PERFECT"], False)
         self.assertEqual(config.get("SEED"), 42)
         self.assertEqual(config.get("ALGORITHM"), "DFS")
+
+    def test_utf8_byte_order_mark_is_ignored(self) -> None:
+        """Verify a BOM written by some editors does not hide WIDTH."""
+        with tempfile.TemporaryDirectory() as directory_name:
+            config_path = Path(directory_name) / "config.txt"
+            config_path.write_text(
+                self._valid_config(),
+                encoding="utf-8-sig",
+            )
+            config = parse_config(str(config_path))
+
+        self.assertEqual(config["WIDTH"], 8)
+
+    def test_output_file_cannot_overwrite_config(self) -> None:
+        """Verify the configuration file is never used as the output."""
+        with tempfile.TemporaryDirectory() as directory_name:
+            config_path = Path(directory_name) / "config.txt"
+            config_path.write_text(
+                self._valid_config(OUTPUT_FILE=str(config_path)),
+                encoding="utf-8",
+            )
+            error_output = io.StringIO()
+            with redirect_stderr(error_output):
+                with self.assertRaises(SystemExit) as raised:
+                    parse_config(str(config_path))
+
+        self.assertEqual(raised.exception.code, 1)
+        self.assertIn(
+            "OUTPUT_FILE cannot be the configuration file",
+            error_output.getvalue(),
+        )
 
     def test_each_required_key_is_enforced(self) -> None:
         """Verify omission of any mandatory key causes a clean failure."""

@@ -1,3 +1,5 @@
+"""Tests for seed-based maze reproducibility."""
+
 import io
 import unittest
 from contextlib import redirect_stdout

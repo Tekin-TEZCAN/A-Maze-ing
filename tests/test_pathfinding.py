@@ -1,3 +1,5 @@
+"""Tests for the breadth-first shortest path solver."""
+
 import io
 import unittest
 from contextlib import redirect_stderr, redirect_stdout

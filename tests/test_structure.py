@@ -1,3 +1,5 @@
+"""Tests for structural maze rules in both modes."""
+
 import io
 import unittest
 from collections import deque

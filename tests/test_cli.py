@@ -1,3 +1,5 @@
+"""Tests for the command-line entry point and its exit codes."""
+
 import io
 import subprocess
 import sys

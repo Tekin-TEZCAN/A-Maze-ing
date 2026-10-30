@@ -1,3 +1,5 @@
+"""Tests for terminal rendering and user commands."""
+
 import io
 import tempfile
 import unittest

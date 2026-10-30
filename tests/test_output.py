@@ -1,3 +1,5 @@
+"""Tests for the hexadecimal output file format."""
+
 import io
 import re
 import tempfile

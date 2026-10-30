@@ -1,3 +1,5 @@
+"""Tests for MazeGenerator constructor validation."""
+
 import io
 import unittest
 from contextlib import redirect_stderr, redirect_stdout

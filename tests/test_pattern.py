@@ -1,3 +1,5 @@
+"""Tests for placement and rendering of the 42 pattern."""
+
 import io
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
