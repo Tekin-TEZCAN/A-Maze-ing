@@ -36,7 +36,7 @@ clean:
 	rm -rf build dist mazegen.egg-info
 
 lint:
-	$(PYTHON) -m flake8 . --exclude=.venv,build,maze_analyzer.py
+	$(PYTHON) -m flake8 .
 	$(PYTHON) -m mypy . \
 		--warn-return-any \
 		--warn-unused-ignores \
