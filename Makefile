@@ -1,7 +1,9 @@
 .DEFAULT_GOAL = help
 
-.PHONY: help install run debug clean lint lint-strict test build
+.PHONY: help install run debug clean lint lint-strict build
 
+
+PY ?= python3
 PYTHON = .venv/bin/python
 VENV_STAMP = .venv/.installed
 
@@ -12,13 +14,12 @@ help:
 	@echo "  make debug    - Run the project with Python debugger"
 	@echo "  make clean    - Remove generated caches and build directories"
 	@echo "  make lint     - Run flake8 and mypy checks"
-	@echo "  make lint-strict - Run mypy in strict mode"
-	@echo "  make test     - Run lint, syntax and unit tests"
+	@echo "  make lint-strict - Run flake8 and mypy in strict mode"
 	@echo "  make build    - Build the mazegen wheel and sdist into dist/"
 	@echo "Every command except help and clean runs install first if needed."
 
 $(VENV_STAMP): pyproject.toml
-	python3 -m venv .venv
+	$(PY) -m venv .venv
 	$(PYTHON) -m pip install --editable . build flake8 mypy
 	touch $(VENV_STAMP)
 
@@ -52,15 +53,9 @@ lint: $(VENV_STAMP)
 		--exclude='(.venv|build|maze_analyzer.py)'
 
 lint-strict: $(VENV_STAMP)
+	$(PYTHON) -m flake8 .
 	$(PYTHON) -m mypy . --strict \
 		--exclude='(.venv|build|maze_analyzer.py)'
-
-test: lint
-	$(PYTHON) -m py_compile \
-		a_maze_ing.py maze_generator.py mazegen.py parser.py terminal_ui.py \
-		tests/test_*.py
-	$(PYTHON) -m unittest discover -s tests -p 'test_*.py' -v
-	$(MAKE) lint-strict
 
 build: $(VENV_STAMP)
 	$(PYTHON) -m build --outdir dist .

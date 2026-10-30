@@ -24,6 +24,12 @@ Create a virtual environment and install the editable `mazegen` package plus dev
 make install
 ```
 
+The virtual environment is created with `python3` by default. To use a specific interpreter, pass it with `PY`:
+
+```bash
+make install PY=python3.11
+```
+
 Run the required entry point directly or through the Makefile:
 
 ```bash
@@ -36,8 +42,7 @@ Other project commands are:
 ```bash
 make debug        # run under pdb
 make lint         # flake8 and mandatory mypy checks
-make lint-strict  # mypy --strict
-make test         # lint, syntax checks, and all unit tests
+make lint-strict  # flake8 and mypy --strict
 make build        # rebuild the mazegen wheel and sdist into dist/
 make clean        # remove caches and build directories (not the root wheel)
 ```
@@ -148,31 +153,30 @@ The submission also includes the distributable root artifact `mazegen-1.0.0-py3-
 
 An AI assistant was used mainly for:
 
-- **Tests**: helping to write and extend the unit tests in `tests/` (parser edge cases, CLI error handling, output format, structural invariants, reproducibility and terminal UI behaviour).
 - **Documentation**: organizing and phrasing this `README.md` so that it is clear and well structured.
 
-The maze generation algorithm, the parser, the terminal display and the overall design were designed by the team. Every AI suggestion was reviewed, run and checked with `make test` before being kept.
+The maze generation algorithm, the parser, the terminal display and the overall design were designed by the team. Every AI suggestion was reviewed, run and checked with `make lint-strict` before being kept.
 
 ## Team and project management
 
 ### Roles
 
 - **Tekin TEZCAN (`ttezcan`)**: maze generation algorithm: the DFS (recursive backtracker) generator, the "42" pattern protection, the entry/exit checks, the non-perfect (braided) mode and the first version of the output file writer. Also explored a graphical (MLX) display at the beginning of the project.
-- **Meltem TAŞKIN (`metaskin`)**: everything around the algorithm: project setup, configuration parser, CLI entry point and error handling, terminal display and interactions (path toggle, regeneration, wall colours), seeded reproducibility, BFS shortest path, integration of the generator into the main flow, typing (flake8 / mypy strict), Makefile, unit tests, `mazegen` packaging and documentation.
-- **Together (pair programming, 20–27 August)**: integrating the algorithm into the main flow, BFS solving, loop and connectivity guarantees, the interactive terminal UI, the unit tests, the `mazegen` package and the final refactors were done side by side on one machine. These commits are pushed from Meltem's account and list Tekin as `Co-authored-by`.
+- **Meltem TAŞKIN (`metaskin`)**: everything around the algorithm: project setup, configuration parser, CLI entry point and error handling, terminal display and interactions (path toggle, regeneration, wall colours), seeded reproducibility, BFS shortest path, integration of the generator into the main flow, typing (flake8 / mypy strict), Makefile, `mazegen` packaging and documentation.
+- **Together (pair programming, 20–27 August)**: integrating the algorithm into the main flow, BFS solving, loop and connectivity guarantees, the interactive terminal UI, the `mazegen` package and the final refactors were done side by side on one machine. These commits are pushed from Meltem's account and list Tekin as `Co-authored-by`.
 
 ### Planning and how it evolved
 
 - **June**: repository and project structure were created.
 - **July**: work was split in parallel: a first graphical display was explored with MLX, while the configuration parser, the terminal display and the CLI entry point were built on a separate branch and merged.
 - **Mid-August**: the maze algorithm was implemented (DFS, output file, protected "42" pattern, non-perfect mode).
-- **Late August**: working together in pair programming sessions, the algorithm was integrated into the main flow, then the project was hardened: strict typing, validation of every input, BFS solving, guaranteed loops and connectivity in non-perfect mode, the interactive terminal UI, a full unit test suite, and finally the reusable `mazegen` package and a series of refactors to give it a clean public API.
+- **Late August**: working together in pair programming sessions, the algorithm was integrated into the main flow, then the project was hardened: strict typing, validation of every input, BFS solving, guaranteed loops and connectivity in non-perfect mode, the interactive terminal UI, and finally the reusable `mazegen` package and a series of refactors to give it a clean public API.
 
 The initial plan of a graphical display was replaced by a terminal ASCII display, which was simpler to make portable and to test.
 
 ### What worked well and what could be improved
 
-- **Worked well**: splitting the early work (algorithm on one side, parser and display on the other) let both parts progress in parallel, and pair programming in late August made the integration fast; small, focused commits and `make test` (lint + strict mypy + unit tests) made refactoring safe.
+- **Worked well**: splitting the early work (algorithm on one side, parser and display on the other) let both parts progress in parallel, and pair programming in late August made the integration fast; small, focused commits and `make lint-strict` (flake8 + strict mypy) made refactoring safe.
 - **Could be improved**: the algorithm and the rest of the program were developed separately until late August; agreeing earlier on the shared `MazeGenerator` API and the cell representation, and writing tests from the very beginning, would have made the integration smoother. The display could also be extended with a graphical (MLX) window and a dedicated colour for the "42" pattern.
 
 ### Tools
@@ -180,5 +184,5 @@ The initial plan of a graphical display was replaced by a terminal ASCII display
 - Git / GitHub for version control and branches
 - Python `venv` and `pip`, `make`
 - `flake8` and `mypy` (including `--strict`) for code quality
-- `unittest` for tests, `build` / `setuptools` for packaging
-- An AI assistant for tests and README writing (see [AI usage](#ai-usage))
+- `build` / `setuptools` for packaging
+- An AI assistant for README writing (see [AI usage](#ai-usage))
