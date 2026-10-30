@@ -5,11 +5,13 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from maze_generator import main
+from maze_generator import generate_maze, main
+from parser import parse_config
+from terminal_ui import CLEAR_SCREEN
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ENTRY_POINT = PROJECT_ROOT / "a_maze_ing.py"
@@ -136,6 +138,54 @@ class CLITests(unittest.TestCase):
             )
             self.assertNotIn("Traceback", result.stderr)
             self.assertTrue(output_path.is_file())
+
+    def _generate_with_tty(
+        self,
+        interactive: bool,
+        width: int = 10,
+    ) -> str:
+        """Generate a maze and return its combined terminal output."""
+        output = io.StringIO()
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            config_path = self._write_config(
+                directory,
+                directory / "maze.txt",
+                width=width,
+            )
+            with (
+                patch(
+                    "terminal_ui.TerminalUI.terminal_is_interactive",
+                    return_value=interactive,
+                ),
+                patch("builtins.input", side_effect=["q"]),
+                redirect_stdout(output),
+                redirect_stderr(output),
+            ):
+                generate_maze(parse_config(str(config_path)))
+        return output.getvalue()
+
+    def test_interactive_run_clears_screen_before_maze(self) -> None:
+        """Verify a TTY run clears the screen before the first view."""
+        output = self._generate_with_tty(interactive=True)
+
+        self.assertTrue(output.startswith(CLEAR_SCREEN))
+        self.assertEqual(output.count(CLEAR_SCREEN), 1)
+
+    def test_non_interactive_run_does_not_clear_screen(self) -> None:
+        """Verify piped output contains no clear-screen sequence."""
+        output = self._generate_with_tty(interactive=False)
+
+        self.assertNotIn(CLEAR_SCREEN, output)
+
+    def test_pattern_error_is_printed_after_screen_clear(self) -> None:
+        """Verify the clear does not hide the 42 pattern error."""
+        output = self._generate_with_tty(interactive=True, width=6)
+
+        self.assertLess(
+            output.index(CLEAR_SCREEN),
+            output.index("too small to display the 42 pattern"),
+        )
 
     def test_keyboard_interrupt_exits_without_traceback(self) -> None:
         """Verify Ctrl+C during generation ends with a short message."""
