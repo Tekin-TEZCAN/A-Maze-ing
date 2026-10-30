@@ -172,8 +172,8 @@ The initial plan of a graphical display was replaced by a terminal ASCII display
 
 ### What worked well and what could be improved
 
-- **Worked well**: splitting the work between the algorithm and the rest of the application let both parts progress in parallel; small, focused commits and `make test` (lint + strict mypy + unit tests) made refactoring safe.
-- **Could be improved**: integration happened late, so several fixes (connectivity, loops, "42" placement) were only found once the algorithm was connected to the main flow. Agreeing on the shared interfaces (`MazeGenerator` API, cell representation) earlier and testing from the start would have reduced this.
+- **Worked well**: splitting the early work (algorithm on one side, parser and display on the other) let both parts progress in parallel, and pair programming in late August made the integration fast; small, focused commits and `make test` (lint + strict mypy + unit tests) made refactoring safe.
+- **Could be improved**: the algorithm and the rest of the program were developed separately until late August; agreeing earlier on the shared `MazeGenerator` API and the cell representation, and writing tests from the very beginning, would have made the integration smoother. The display could also be extended with a graphical (MLX) window and a dedicated colour for the "42" pattern.
 
 ### Tools
 
