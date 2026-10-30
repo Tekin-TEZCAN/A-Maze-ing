@@ -1,4 +1,4 @@
-"""Connect configuration parsing, maze generation and terminal display."""
+"""Connect config parsing, maze generation and terminal display."""
 
 import sys
 
@@ -27,7 +27,7 @@ def generate_maze(config: Config) -> MazeGenerator:
 
 
 def main() -> int:
-    """Run the command-line application and return its process exit status."""
+    """Run the command-line app and return its exit status."""
     if len(sys.argv) != 2:
         print(
             "Usage: python3 a_maze_ing.py <config_file.txt>",

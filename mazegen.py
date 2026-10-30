@@ -114,7 +114,7 @@ class MazeGenerator:
         perfect: bool,
         seed: int | None = None,
     ) -> None:
-        """Initialize parameters, random state, pattern, and closed grid."""
+        """Store parameters and build the pattern and closed grid."""
         self._validate_parameters(
             width,
             height,
@@ -157,7 +157,7 @@ class MazeGenerator:
         perfect: object,
         seed: object,
     ) -> None:
-        """Validate all parameters accepted by the reusable constructor."""
+        """Validate every parameter accepted by the constructor."""
         if type(width) is not int or type(height) is not int:
             raise TypeError("width and height must be integers")
         if width <= 0 or height <= 0:
@@ -188,11 +188,11 @@ class MazeGenerator:
             )
 
     def get_forty_two_cells(self) -> set[Coordinate]:
-        """Return a copy of the selected fully closed 42 pattern cells."""
+        """Return a copy of the fully closed 42 pattern cells."""
         return set(self.forty_two_cells)
 
     def _find_forty_two_cells(self) -> set[Coordinate]:
-        """Find a central pattern placement that avoids required corridors."""
+        """Find a central 42 placement that keeps corridors open."""
         pattern_width = 7
         pattern_height = 5
 
@@ -287,7 +287,7 @@ class MazeGenerator:
         ]
 
     def render_ascii(self, show_solution: bool = False) -> str:
-        """Render the current maze with an optional shortest-path overlay."""
+        """Render the maze with an optional shortest-path overlay."""
         if not self.grid or not self.grid[0]:
             return ""
 
@@ -353,7 +353,7 @@ class MazeGenerator:
     def _unvisited_coordinates(
         self, lst: list[Coordinate]
     ) -> list[Coordinate]:
-        """Filter a coordinate list to cells not visited by generation."""
+        """Keep only the coordinates not visited by generation."""
         not_visited: list[Coordinate] = []
         for i in lst:
             if not self.grid[i[1]][i[0]].is_visited:
@@ -371,7 +371,7 @@ class MazeGenerator:
         next_cell.walls = next_cell.walls & ~wall_break[1]
 
     def _open_neighbours(self, coordinate: Coordinate) -> list[Coordinate]:
-        """Return neighbours connected through coherent open passages."""
+        """Return neighbours reachable through open passages."""
         x, y = coordinate
         current = self.grid[y][x]
         neighbours: list[Coordinate] = []
@@ -386,7 +386,7 @@ class MazeGenerator:
         return neighbours
 
     def solve(self) -> list[Coordinate]:
-        """Return a shortest entry-to-exit path using breadth-first search."""
+        """Return a shortest entry-to-exit path found with BFS."""
         parents: dict[Coordinate, Coordinate | None] = {self.entry: None}
         queue: deque[Coordinate] = deque([self.entry])
 
@@ -424,7 +424,7 @@ class MazeGenerator:
         return "".join(directions)
 
     def _carve_with_dfs(self) -> None:
-        """Carve a perfect maze with iterative recursive-backtracker DFS."""
+        """Carve a perfect maze with an iterative backtracker DFS."""
         start_x = self.rng.randint(0, self.width - 1)
         start_y = self.rng.randint(0, self.height - 1)
         self._separate_forty_two_cells()
@@ -520,7 +520,7 @@ class MazeGenerator:
         return False
 
     def _ensure_minimum_loops(self, minimum: int) -> None:
-        """Open safe interior walls until the requested cycle rank is met."""
+        """Open safe interior walls until enough loops exist."""
         if self._count_independent_loops() >= minimum:
             return
 
@@ -555,7 +555,7 @@ class MazeGenerator:
         )
 
     def write_output(self) -> None:
-        """Write the hexadecimal grid and shortest-path footer to disk."""
+        """Write the hex grid and shortest-path footer to disk."""
         grid_lines = [
             "".join(f"{cell.walls:X}" for cell in row)
             for row in self.grid

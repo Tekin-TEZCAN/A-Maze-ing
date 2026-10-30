@@ -8,7 +8,7 @@ Coordinate = tuple[int, int]
 
 
 class OptionalConfig(TypedDict, total=False):
-    """Define optional configuration values recognized by the project."""
+    """Define optional configuration values known to the project."""
 
     SEED: int
     ALGORITHM: str
@@ -38,7 +38,7 @@ REQUIRED_KEYS = [
 
 
 def _require_keys(required_keys: list[str], parsed_keys: list[str]) -> None:
-    """Exit with an error when required keys are absent from parsed keys."""
+    """Exit with an error when a required key is missing."""
     required = set(required_keys)
     parsed = set(parsed_keys)
 
@@ -64,7 +64,7 @@ def _parse_coordinate(name: str, value: str) -> Coordinate:
 
 
 def _convert_and_validate_values(config_dictionary: RawConfig) -> Config:
-    """Convert raw configuration strings into a validated typed config."""
+    """Convert raw config strings into a validated typed config."""
     config_keys = list(config_dictionary.keys())
     _require_keys(REQUIRED_KEYS, config_keys)
 
@@ -125,7 +125,7 @@ def _validate_entry_and_exit(
     entry: Coordinate,
     exit_point: Coordinate,
 ) -> None:
-    """Validate that entry and exit are distinct coordinates within bounds."""
+    """Validate that entry and exit are distinct and in bounds."""
     entry_x, entry_y = entry
     exit_x, exit_y = exit_point
 

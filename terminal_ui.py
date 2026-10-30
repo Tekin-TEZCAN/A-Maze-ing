@@ -48,12 +48,12 @@ class TerminalUI:
 
     @staticmethod
     def _terminal_is_interactive() -> bool:
-        """Return whether both standard streams are attached to a TTY."""
+        """Return whether stdin and stdout are both a TTY."""
         return sys.stdin.isatty() and sys.stdout.isatty()
 
     @staticmethod
     def _terminal_supports_colour() -> bool:
-        """Return whether stdout supports portable ANSI colour output."""
+        """Return whether stdout supports ANSI colour output."""
         return (
             sys.stdout.isatty()
             and os.environ.get("TERM") != "dumb"
@@ -66,7 +66,7 @@ class TerminalUI:
         return WALL_COLOURS[self.wall_colour_index][0]
 
     def render_maze(self) -> str:
-        """Return the maze rendered with the current visibility state."""
+        """Return the maze rendered with the current path state."""
         maze_text = self.maze.render_ascii(
             show_solution=self.show_solution,
         )
@@ -102,7 +102,7 @@ class TerminalUI:
 
     @staticmethod
     def clear_screen() -> None:
-        """Clear the terminal and move the cursor to the top-left corner."""
+        """Clear the terminal and move the cursor to the top-left."""
         print(CLEAR_SCREEN, end="", flush=True)
 
     def toggle_path(self) -> bool:
@@ -142,7 +142,7 @@ class TerminalUI:
         return False
 
     def interaction_loop(self) -> None:
-        """Read and apply commands only for an interactive TTY session."""
+        """Read and apply commands in an interactive TTY session."""
         if not self.interactive:
             return
         while True:
