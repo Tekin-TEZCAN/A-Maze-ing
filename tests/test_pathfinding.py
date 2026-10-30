@@ -1,6 +1,6 @@
 import io
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 
 from mazegen import MazeGenerator
 
@@ -10,7 +10,7 @@ class PathfindingTests(unittest.TestCase):
 
     def _closed_maze(self) -> MazeGenerator:
         """Return a small fully closed maze for controlled graph tests."""
-        with redirect_stdout(io.StringIO()):
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             return MazeGenerator(
                 width=3,
                 height=2,

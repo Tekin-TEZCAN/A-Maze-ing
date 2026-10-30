@@ -1,6 +1,6 @@
 import io
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from typing import Any
 
 from mazegen import MazeGenerator
@@ -21,7 +21,7 @@ class ConstructorValidationTests(unittest.TestCase):
             "seed": 42,
         }
         parameters.update(changes)
-        with redirect_stdout(io.StringIO()):
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             return MazeGenerator(**parameters)
 
     def test_valid_parameters_create_grid(self) -> None:

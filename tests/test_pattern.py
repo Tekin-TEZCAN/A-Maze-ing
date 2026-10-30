@@ -1,6 +1,6 @@
 import io
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 
 from mazegen import FORTY_TWO_COORDINATES, MazeGenerator
 
@@ -79,7 +79,7 @@ class FortyTwoPatternTests(unittest.TestCase):
     def test_small_maze_omits_pattern_with_console_message(self) -> None:
         """Verify undersized mazes omit the pattern and inform the user."""
         output = io.StringIO()
-        with redirect_stdout(output):
+        with redirect_stderr(output):
             maze = MazeGenerator(
                 width=6,
                 height=5,
@@ -91,7 +91,10 @@ class FortyTwoPatternTests(unittest.TestCase):
             )
 
         self.assertEqual(maze.get_forty_two_cells(), set())
-        self.assertIn("too small to display the 42 pattern", output.getvalue())
+        self.assertIn(
+            "Error: The maze is too small to display the 42 pattern",
+            output.getvalue(),
+        )
 
 
 if __name__ == "__main__":

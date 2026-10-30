@@ -27,14 +27,16 @@ class CLITests(unittest.TestCase):
         directory: Path,
         output_file: Path,
         extra_content: str = "",
+        width: int = 10,
+        height: int = 8,
     ) -> Path:
         """Write and return a minimal valid CLI configuration file."""
         config_path = directory / "config.txt"
         content = (
-            "WIDTH=6\n"
-            "HEIGHT=5\n"
+            f"WIDTH={width}\n"
+            f"HEIGHT={height}\n"
             "ENTRY=0,0\n"
-            "EXIT=5,4\n"
+            f"EXIT={width - 1},{height - 1}\n"
             f"OUTPUT_FILE={output_file}\n"
             "PERFECT=True\n"
             "SEED=42\n"
@@ -105,6 +107,28 @@ class CLITests(unittest.TestCase):
                 output_path.read_text(encoding="utf-8").endswith("\n")
             )
         self.assertIn("=== A-Maze-ing ===", result.stdout)
+
+    def test_too_small_maze_reports_pattern_error_and_succeeds(self) -> None:
+        """Verify an undersized maze reports the 42 error but still runs."""
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            output_path = directory / "maze.txt"
+            config_path = self._write_config(
+                directory,
+                output_path,
+                width=6,
+                height=5,
+            )
+
+            result = self._run(str(config_path))
+
+            self.assertEqual(result.returncode, 0)
+            self.assertIn(
+                "Error: The maze is too small to display the 42 pattern",
+                result.stderr,
+            )
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertTrue(output_path.is_file())
 
 
 if __name__ == "__main__":

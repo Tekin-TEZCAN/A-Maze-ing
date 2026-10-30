@@ -91,7 +91,7 @@ class ParserTests(unittest.TestCase):
         cases = (
             (self._valid_config() + "WIDTH=9\n", "duplicate"),
             ("=value\n" + self._valid_config(), "key cannot be empty"),
-            ("MALFORMED\n" + self._valid_config(), "not enough values"),
+            ("MALFORMED\n" + self._valid_config(), "not in KEY=VALUE format"),
         )
         for content, message in cases:
             with self.subTest(message=message):
@@ -115,9 +115,9 @@ class ParserTests(unittest.TestCase):
     def test_invalid_coordinate_formats_are_rejected(self) -> None:
         """Verify coordinates contain exactly two integer components."""
         cases = (
-            ({"ENTRY": "0"}, "not enough values"),
-            ({"ENTRY": "0,1,2"}, "too many values"),
-            ({"EXIT": "x,5"}, "invalid literal"),
+            ({"ENTRY": "0"}, "ENTRY must be in x,y format"),
+            ({"ENTRY": "0,1,2"}, "ENTRY must be in x,y format"),
+            ({"EXIT": "x,5"}, "EXIT coordinates must be integers"),
         )
         for changes, message in cases:
             with self.subTest(changes=changes):

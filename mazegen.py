@@ -10,6 +10,7 @@ Basic usage::
     shortest_path = maze.solve()
 """
 
+import sys
 from collections import deque
 from itertools import pairwise
 from random import Random
@@ -162,7 +163,10 @@ class MazeGenerator:
         pattern_height = 5
 
         if self.width < pattern_width or self.height < pattern_height:
-            print("Warning: The maze is too small to display the 42 pattern.")
+            print(
+                "Error: The maze is too small to display the 42 pattern.",
+                file=sys.stderr,
+            )
             return set()
 
         protected = {self.entry, self.exit}
@@ -200,8 +204,9 @@ class MazeGenerator:
                 return pattern
 
         print(
-            "Warning: The maze is too small to display the 42 pattern "
-            "without blocking a required corridor."
+            "Error: The maze is too small to display the 42 pattern "
+            "without blocking a required corridor.",
+            file=sys.stderr,
         )
         return set()
 

@@ -46,6 +46,19 @@ def _require_keys(required_keys: list[str], parsed_keys: list[str]) -> None:
     sys.exit(1)
 
 
+def _parse_coordinate(name: str, value: str) -> Coordinate:
+    """Convert an ``x,y`` string into an integer coordinate."""
+    parts = value.split(",")
+    if len(parts) != 2:
+        raise ValueError(f"{name} must be in x,y format, got '{value}'")
+    try:
+        return (int(parts[0]), int(parts[1]))
+    except ValueError:
+        raise ValueError(
+            f"{name} coordinates must be integers, got '{value}'"
+        ) from None
+
+
 def _convert_and_validate_values(config_dictionary: RawConfig) -> Config:
     """Convert raw configuration strings into a validated typed config."""
     config_keys = list(config_dictionary.keys())
@@ -55,10 +68,10 @@ def _convert_and_validate_values(config_dictionary: RawConfig) -> Config:
         config = cast(Config, dict(config_dictionary))
         config["WIDTH"] = int(config_dictionary["WIDTH"])
         config["HEIGHT"] = int(config_dictionary["HEIGHT"])
-        entry_x, entry_y = config_dictionary["ENTRY"].split(",")
-        exit_x, exit_y = config_dictionary["EXIT"].split(",")
-        config["ENTRY"] = (int(entry_x), int(entry_y))
-        config["EXIT"] = (int(exit_x), int(exit_y))
+        config["ENTRY"] = _parse_coordinate(
+            "ENTRY", config_dictionary["ENTRY"]
+        )
+        config["EXIT"] = _parse_coordinate("EXIT", config_dictionary["EXIT"])
         config["OUTPUT_FILE"] = config_dictionary["OUTPUT_FILE"]
         if config_dictionary["PERFECT"] == "True":
             config["PERFECT"] = True
@@ -124,10 +137,14 @@ def parse_config(file_name: str) -> Config:
 
         configs = content.splitlines()
         config_dictionary: RawConfig = {}
-        for line in configs:
+        for line_number, line in enumerate(configs, start=1):
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
+            if "=" not in line:
+                raise ValueError(
+                    f"line {line_number}: '{line}' is not in KEY=VALUE format"
+                )
 
             key, value = (part.strip() for part in line.split("=", maxsplit=1))
             if not key:

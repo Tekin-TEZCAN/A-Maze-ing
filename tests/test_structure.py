@@ -1,7 +1,7 @@
 import io
 import unittest
 from collections import deque
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 
 from mazegen import Coordinate, MazeGenerator
 
@@ -17,7 +17,7 @@ class MazeStructureTests(unittest.TestCase):
         seed: int = 42,
     ) -> MazeGenerator:
         """Generate one fixed maze for structural verification."""
-        with redirect_stdout(io.StringIO()):
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             maze = MazeGenerator(
                 width=width,
                 height=height,

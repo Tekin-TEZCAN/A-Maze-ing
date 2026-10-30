@@ -4,6 +4,14 @@
 
 ## Description
 
+A-Maze-ing is a Python maze generator. It reads a `KEY=VALUE` configuration file, generates a reproducible maze from a seed, writes it to a file using one hexadecimal digit per cell, and displays it in the terminal with an interactive menu.
+
+Two generation modes are supported:
+
+- `PERFECT=True`: a perfect maze, with exactly one path between any two corridor cells (a spanning tree).
+- `PERFECT=False`: a Pac-Man-like playable board, fully connected, with at least two independent loops, open corners and centre, and very few dead ends.
+
+In both modes the maze has closed external borders, coherent shared walls, no 3x3 open area, and a visible "42" drawn with fully closed cells when the maze is large enough (at least 7x5). The generation logic lives in a reusable, pip-installable module named `mazegen`.
 
 ## Requirements and installation
 
@@ -37,11 +45,76 @@ In an interactive terminal, use `P` to show/hide the shortest path, `R` to regen
 
 ## Configuration
 
+The configuration file contains one `KEY=VALUE` pair per line. Empty lines and lines starting with `#` are ignored, and whitespace around keys and values is trimmed. Duplicate keys are rejected, unknown keys are ignored.
+
+| Key           | Required | Format                       | Example                |
+|---------------|----------|------------------------------|------------------------|
+| `WIDTH`       | yes      | positive integer (cells)     | `WIDTH=20`             |
+| `HEIGHT`      | yes      | positive integer (cells)     | `HEIGHT=15`            |
+| `ENTRY`       | yes      | `x,y`, inside the maze       | `ENTRY=0,0`            |
+| `EXIT`        | yes      | `x,y`, inside, not `ENTRY`   | `EXIT=19,14`           |
+| `OUTPUT_FILE` | yes      | non-empty file path          | `OUTPUT_FILE=maze.txt` |
+| `PERFECT`     | yes      | `True` or `False`            | `PERFECT=False`        |
+| `SEED`        | no       | integer; random when omitted | `SEED=42`              |
+
+With `PERFECT=False`, the dimensions must allow at least two loops, i.e. `(WIDTH - 1) * (HEIGHT - 1) >= 2`. Any invalid value prints a clear `Error: ...` message on stderr and exits with status `1`.
+
+The default configuration is `config.txt`.
+
+## Output file
+
+Each cell is written as one hexadecimal digit whose bits encode the closed walls: bit 0 = North, bit 1 = East, bit 2 = South, bit 3 = West. Cells are written row by row, one row per line. After an empty line come the entry coordinates, the exit coordinates and the shortest path from entry to exit as a sequence of `N`, `E`, `S`, `W`. Every line ends with `\n`.
 
 ## Algorithms and representation
 
+- **Perfect maze**: iterative recursive backtracker (randomized depth-first search). The cells of the "42" pattern are marked as visited beforehand, so they stay fully closed and the DFS builds a spanning tree over all remaining cells.
+- **Playable board** (`PERFECT=False`): the same DFS maze is then *braided*: every dead end opens one of its closed walls towards a non-"42" neighbour. If fewer than two independent loops exist afterwards, random interior walls are opened, rejecting any opening that would create a 3x3 open area.
+- **"42" pattern**: a 7x5 shape placed as close to the centre as possible, avoiding the entry, the exit (and in playable mode the four corners and the centre) and never disconnecting the remaining corridors. On smaller mazes it is omitted and a message is printed.
+- **Shortest path**: breadth-first search from entry to exit.
+
+**Why this algorithm?** The recursive backtracker is simple to implement iteratively, is fully reproducible with a seeded `random.Random`, naturally produces a perfect maze (a spanning tree, so no 3x3 open area is possible), and gives long winding corridors. Braiding a perfect maze is a simple and controllable way to remove dead ends and add loops for the playable mode while keeping full connectivity.
+
+## Visual representation
+
+The maze is drawn in the terminal with ASCII characters: `E` is the entry, `X` the exit, `...` the shortest path and `###` the closed "42" cells. In an interactive terminal the following commands are available:
+
+| Key | Action                                                         |
+|-----|----------------------------------------------------------------|
+| `P` | Show / hide the shortest path                                  |
+| `R` | Regenerate a new maze with a new seed (output file is rewritten) |
+| `C` | Rotate the wall colour (ANSI colours)                          |
+| `Q` | Quit                                                           |
+
+Colours are disabled automatically when stdout is not a terminal, when `TERM=dumb` or when `NO_COLOR` is set.
 
 ## Reusable module
+
+The whole generator is the single class `MazeGenerator` in the standalone module `mazegen.py`, packaged as `mazegen` (see [Packaging](#packaging)).
+
+Basic example:
+
+```python
+from mazegen import MazeGenerator
+
+maze = MazeGenerator(
+    width=20,
+    height=15,
+    entry=(0, 0),
+    exit=(19, 14),
+    output_file="maze.txt",
+    perfect=True,
+    seed=42,          # optional; None gives a random maze
+)
+grid = maze.generate()               # list[list[Cell]], indexed grid[y][x]
+path = maze.solve()                  # [(0, 0), (0, 1), ..., (19, 14)]
+directions = maze.solution_directions()  # "SSE...", N/E/S/W letters
+print(maze.render_ascii(show_solution=True))
+maze.write_output()                  # optional: write the hex output file
+```
+
+- **Custom parameters**: size (`width`, `height`), `entry` / `exit` as `(x, y)` tuples, `perfect` mode and `seed` are passed to the constructor. Invalid parameters raise `TypeError` or `ValueError`. Calling `generate()` again with the same seed returns the same maze; change `maze.seed` before calling it to get a new one.
+- **Accessing the structure**: `maze.grid[y][x]` is a `Cell` with `x`, `y` and `walls`, an integer bitmask (`1` = North, `2` = East, `4` = South, `8` = West; a set bit means a closed wall). `maze.get_forty_two_cells()` returns the coordinates of the "42" pattern.
+- **Accessing a solution**: `maze.solve()` returns the shortest path as a list of coordinates and `maze.solution_directions()` returns it as a `N`/`E`/`S`/`W` string.
 
 
 ## Packaging
@@ -68,6 +141,40 @@ The submission also includes the distributable root artifact `mazegen-1.0.0-py3-
 - [Depth-first search](https://en.wikipedia.org/wiki/Depth-first_search)
 - [Breadth-first search](https://en.wikipedia.org/wiki/Breadth-first_search)
 
-## AI usage
+### AI usage
+
+An AI assistant was used for two tasks only:
+
+- **Tests**: helping to write and extend the unit tests in `tests/` (parser edge cases, CLI error handling, output format, structural invariants, reproducibility and terminal UI behaviour).
+- **Documentation**: organizing and phrasing this `README.md` so that it is clear and well structured.
+
+The maze generation algorithm, the parser, the terminal display and the overall design were written by the team. Every AI suggestion was reviewed, run and checked with `make test` before being kept.
 
 ## Team and project management
+
+### Roles
+
+- **Tekin TEZCAN (`ttezcan`)**: maze generation algorithm: the DFS (recursive backtracker) generator, the "42" pattern protection, the entry/exit checks, the non-perfect (braided) mode and the first version of the output file writer. Also explored a graphical (MLX) display at the beginning of the project.
+- **Meltem TAŞKIN (`metaskin`)**: everything around the algorithm: project setup, configuration parser, CLI entry point and error handling, terminal display and interactions (path toggle, regeneration, wall colours), seeded reproducibility, BFS shortest path, integration of the generator into the main flow, typing (flake8 / mypy strict), Makefile, unit tests, `mazegen` packaging and documentation.
+
+### Planning and how it evolved
+
+- **June**: repository and project structure were created.
+- **July**: work was split in parallel: a first graphical display was explored with MLX, while the configuration parser, the terminal display and the CLI entry point were built on a separate branch and merged.
+- **Mid-August**: the maze algorithm was implemented (DFS, output file, protected "42" pattern, non-perfect mode).
+- **Late August**: the algorithm was integrated into the main flow, then the project was hardened: strict typing, validation of every input, BFS solving, guaranteed loops and connectivity in non-perfect mode, the interactive terminal UI, a full unit test suite, and finally the reusable `mazegen` package and a series of refactors to give it a clean public API.
+
+The initial plan of a graphical display was replaced by a terminal ASCII display, which was simpler to make portable and to test.
+
+### What worked well and what could be improved
+
+- **Worked well**: splitting the work between the algorithm and the rest of the application let both parts progress in parallel; small, focused commits and `make test` (lint + strict mypy + unit tests) made refactoring safe.
+- **Could be improved**: integration happened late, so several fixes (connectivity, loops, "42" placement) were only found once the algorithm was connected to the main flow. Agreeing on the shared interfaces (`MazeGenerator` API, cell representation) earlier and testing from the start would have reduced this.
+
+### Tools
+
+- Git / GitHub for version control and branches
+- Python `venv` and `pip`, `make`
+- `flake8` and `mypy` (including `--strict`) for code quality
+- `unittest` for tests, `build` / `setuptools` for packaging
+- An AI assistant for tests and README writing (see [AI usage](#ai-usage))
