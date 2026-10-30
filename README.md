@@ -146,12 +146,12 @@ The submission also includes the distributable root artifact `mazegen-1.0.0-py3-
 
 ### AI usage
 
-An AI assistant was used for two tasks only:
+An AI assistant was used mainly for:
 
 - **Tests**: helping to write and extend the unit tests in `tests/` (parser edge cases, CLI error handling, output format, structural invariants, reproducibility and terminal UI behaviour).
 - **Documentation**: organizing and phrasing this `README.md` so that it is clear and well structured.
 
-The maze generation algorithm, the parser, the terminal display and the overall design were written by the team. Every AI suggestion was reviewed, run and checked with `make test` before being kept.
+The maze generation algorithm, the parser, the terminal display and the overall design were designed by the team. Every AI suggestion was reviewed, run and checked with `make test` before being kept.
 
 ## Team and project management
 
@@ -159,13 +159,14 @@ The maze generation algorithm, the parser, the terminal display and the overall 
 
 - **Tekin TEZCAN (`ttezcan`)**: maze generation algorithm: the DFS (recursive backtracker) generator, the "42" pattern protection, the entry/exit checks, the non-perfect (braided) mode and the first version of the output file writer. Also explored a graphical (MLX) display at the beginning of the project.
 - **Meltem TAŞKIN (`metaskin`)**: everything around the algorithm: project setup, configuration parser, CLI entry point and error handling, terminal display and interactions (path toggle, regeneration, wall colours), seeded reproducibility, BFS shortest path, integration of the generator into the main flow, typing (flake8 / mypy strict), Makefile, unit tests, `mazegen` packaging and documentation.
+- **Together (pair programming, 20–27 August)**: integrating the algorithm into the main flow, BFS solving, loop and connectivity guarantees, the interactive terminal UI, the unit tests, the `mazegen` package and the final refactors were done side by side on one machine. These commits are pushed from Meltem's account and list Tekin as `Co-authored-by`.
 
 ### Planning and how it evolved
 
 - **June**: repository and project structure were created.
 - **July**: work was split in parallel: a first graphical display was explored with MLX, while the configuration parser, the terminal display and the CLI entry point were built on a separate branch and merged.
 - **Mid-August**: the maze algorithm was implemented (DFS, output file, protected "42" pattern, non-perfect mode).
-- **Late August**: the algorithm was integrated into the main flow, then the project was hardened: strict typing, validation of every input, BFS solving, guaranteed loops and connectivity in non-perfect mode, the interactive terminal UI, a full unit test suite, and finally the reusable `mazegen` package and a series of refactors to give it a clean public API.
+- **Late August**: working together in pair programming sessions, the algorithm was integrated into the main flow, then the project was hardened: strict typing, validation of every input, BFS solving, guaranteed loops and connectivity in non-perfect mode, the interactive terminal UI, a full unit test suite, and finally the reusable `mazegen` package and a series of refactors to give it a clean public API.
 
 The initial plan of a graphical display was replaced by a terminal ASCII display, which was simpler to make portable and to test.
 
