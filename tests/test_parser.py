@@ -64,8 +64,8 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(config["ENTRY"], (0, 0))
         self.assertEqual(config["EXIT"], (7, 5))
         self.assertIs(config["PERFECT"], False)
-        self.assertEqual(config["SEED"], 42)
-        self.assertEqual(config["ALGORITHM"], "DFS")
+        self.assertEqual(config.get("SEED"), 42)
+        self.assertEqual(config.get("ALGORITHM"), "DFS")
 
     def test_each_required_key_is_enforced(self) -> None:
         """Verify omission of any mandatory key causes a clean failure."""
