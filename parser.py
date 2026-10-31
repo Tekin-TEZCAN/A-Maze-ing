@@ -77,9 +77,10 @@ def _convert_and_validate_values(config_dictionary: RawConfig) -> Config:
         )
         config["EXIT"] = _parse_coordinate("EXIT", config_dictionary["EXIT"])
         config["OUTPUT_FILE"] = config_dictionary["OUTPUT_FILE"]
-        if config_dictionary["PERFECT"] == "True":
+        perfect = config_dictionary["PERFECT"].lower()
+        if perfect == "true":
             config["PERFECT"] = True
-        elif config_dictionary["PERFECT"] == "False":
+        elif perfect == "false":
             config["PERFECT"] = False
         else:
             raise ValueError("PERFECT must be True or False")
@@ -158,6 +159,7 @@ def parse_config(file_name: str) -> Config:
                 )
 
             key, value = (part.strip() for part in line.split("=", maxsplit=1))
+            key = key.upper()
             if not key:
                 raise ValueError("configuration key cannot be empty")
             if key in config_dictionary:
