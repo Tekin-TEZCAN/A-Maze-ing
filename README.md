@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by metaskin, ttezcan*
+*This project has been created as part of the 42 curriculum by metaskin, ttezcan.*
 
 # A-Maze-ing
 
@@ -53,7 +53,7 @@ In an interactive terminal, use `P` to show/hide the shortest path, `R` to regen
 
 ## Configuration
 
-The configuration file contains one `KEY=VALUE` pair per line. Empty lines and lines starting with `#` are ignored, and whitespace around keys and values is trimmed. Duplicate keys are rejected, unknown keys are ignored.
+The configuration file contains one `KEY=VALUE` pair per line. Empty lines and lines starting with `#` are ignored, and whitespace around keys and values is trimmed. Keys and the `PERFECT` value are case-insensitive (`width=20`, `perfect=true`); `OUTPUT_FILE` values keep their case. Duplicate keys are rejected (also `width` and `WIDTH`), unknown keys are ignored.
 
 | Key           | Required | Format                       | Example                |
 |---------------|----------|------------------------------|------------------------|
@@ -62,8 +62,10 @@ The configuration file contains one `KEY=VALUE` pair per line. Empty lines and l
 | `ENTRY`       | yes      | `x,y`, inside the maze       | `ENTRY=0,0`            |
 | `EXIT`        | yes      | `x,y`, inside, not `ENTRY`   | `EXIT=19,14`           |
 | `OUTPUT_FILE` | yes      | non-empty file path          | `OUTPUT_FILE=maze.txt` |
-| `PERFECT`     | yes      | `True` or `False`            | `PERFECT=False`        |
+| `PERFECT`     | yes      | `True` or `False`, any case  | `PERFECT=False`        |
 | `SEED`        | no       | integer; random when omitted | `SEED=42`              |
+
+When `SEED` is omitted, a random seed is chosen and shown under the maze, so it can be copied into `SEED=` to replay the same maze.
 
 With `PERFECT=False`, the dimensions must allow at least two loops, i.e. `(WIDTH - 1) * (HEIGHT - 1) >= 2`. Any invalid value prints a clear `Error: ...` message on stderr and exits with status `1`. Pressing `Ctrl+C` stops the program with a short message instead of a traceback.
 
@@ -133,13 +135,14 @@ Build the wheel and source distribution with:
 python3 -m build
 ```
 
-Artifacts are written to `dist/`. Install a generated wheel in another environment with:
+Artifacts are written to `dist/`. Install a generated package in another environment with either file:
 
 ```bash
+python3 -m pip install dist/mazegen-1.0.0.tar.gz
 python3 -m pip install dist/mazegen-1.0.0-py3-none-any.whl
 ```
 
-The submission also includes the distributable root artifact `mazegen-1.0.0-py3-none-any.whl`.
+The submission also includes both distributable artifacts at the repository root: `mazegen-1.0.0.tar.gz` and `mazegen-1.0.0-py3-none-any.whl`.
 
 ## Resources
 
