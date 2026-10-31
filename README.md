@@ -11,7 +11,7 @@ Two generation modes are supported:
 - `PERFECT=True`: a perfect maze, with exactly one path between any two corridor cells (a spanning tree).
 - `PERFECT=False`: a Pac-Man-like playable board, fully connected, with at least two independent loops, open corners and centre, and very few dead ends.
 
-In both modes the maze has closed external borders, coherent shared walls, no 3x3 open area, and a visible "42" drawn with fully closed cells when the maze is large enough (at least 7x5). The generation logic lives in a reusable, pip-installable module named `mazegen`.
+In both modes the maze has closed external borders, coherent shared walls, no 3x3 open area, and a visible "42" drawn with fully closed cells when the maze is large enough (the pattern needs at least 7x5 cells; when it does not fit, a message is printed). The generation logic lives in a reusable, pip-installable module named `mazegen`.
 
 ## Instructions
 
@@ -44,7 +44,7 @@ make debug        # run under pdb
 make lint         # flake8 and mandatory mypy checks
 make lint-strict  # flake8 and mypy --strict
 make build        # rebuild the mazegen wheel and sdist into dist/
-make clean        # remove caches and build directories (not the root wheel)
+make clean        # remove caches and build directories (not the root packages)
 ```
 
 Every command except `make help` and `make clean` creates `.venv` and installs the dependencies automatically if this has not been done yet, so after cloning the repository `make run` alone is enough.
@@ -95,7 +95,7 @@ The maze is drawn in the terminal with ASCII characters: `E` is the entry, `X` t
 | `C` | Rotate the wall colour (ANSI colours)                          |
 | `Q` | Quit                                                           |
 
-Colours are disabled automatically when stdout is not a terminal, when `TERM=dumb` or when `NO_COLOR` is set.
+Colours are disabled automatically when stdout is not a terminal, when `TERM=dumb` or when `NO_COLOR` is set. In a terminal, the screen is cleared before the maze is first drawn and before every redraw, so only the current maze is visible; error messages printed before the first view stay visible. The current wall colour and seed are shown under the maze.
 
 ## Reusable module
 
@@ -156,9 +156,11 @@ The submission also includes both distributable artifacts at the repository root
 
 An AI assistant was used mainly for:
 
-- **Documentation**: organizing and phrasing this `README.md` so that it is clear and well structured.
+- **Documentation**: organizing and phrasing this `README.md` so that it is clear and well structured, and writing the module, class and function docstrings.
+- **Review against the subject**: checking the project against the subject and the evaluation scale, and pointing out the missing points.
+- **Small fixes after that review**: case-insensitive configuration keys and `PERFECT` values (`parser.py`), choosing and showing a real seed when `SEED` is missing (`maze_generator.py`), clearing the screen before the first view (`maze_generator.py`, `terminal_ui.py`), and the `PY` variable and `flake8` step in the `Makefile`.
 
-The maze generation algorithm, the parser, the terminal display and the overall design were designed by the team. Every AI suggestion was reviewed, run and checked with `make lint-strict` before being kept.
+The maze generation algorithm, the overall parser, the terminal display and the design were designed by the team. Every AI suggestion was reviewed, run and checked with `make lint-strict` before being kept.
 
 ## Team and project management
 
@@ -188,4 +190,4 @@ The initial plan of a graphical display was replaced by a terminal ASCII display
 - Python `venv` and `pip`, `make`
 - `flake8` and `mypy` (including `--strict`) for code quality
 - `build` / `setuptools` for packaging
-- An AI assistant for README writing (see [AI usage](#ai-usage))
+- An AI assistant for documentation, review and small fixes (see [AI usage](#ai-usage))
