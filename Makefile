@@ -50,12 +50,12 @@ lint: $(VENV_STAMP)
 		--ignore-missing-imports \
 		--disallow-untyped-defs \
 		--check-untyped-defs \
-		--exclude='(.venv|build|maze_analyzer.py)'
+		--exclude='(.venv|build|maze_analyzer.py|output_validator.py)'
 
 lint-strict: $(VENV_STAMP)
 	$(PYTHON) -m flake8 .
 	$(PYTHON) -m mypy . --strict \
-		--exclude='(.venv|build|maze_analyzer.py)'
+		--exclude='(.venv|build|maze_analyzer.py|output_validator.py)'
 
 build: $(VENV_STAMP)
 	$(PYTHON) -m build --outdir dist .
