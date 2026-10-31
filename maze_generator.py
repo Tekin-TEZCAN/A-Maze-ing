@@ -1,6 +1,7 @@
 """Connect config parsing, maze generation and terminal display."""
 
 import sys
+from random import SystemRandom
 
 from mazegen import MazeGenerator
 from parser import Config, parse_config
@@ -11,6 +12,9 @@ def generate_maze(config: Config) -> MazeGenerator:
     """Generate, save, display, and return a configured maze."""
     if TerminalUI.terminal_is_interactive():
         TerminalUI.clear_screen()
+    seed = config.get("SEED")
+    if seed is None:
+        seed = SystemRandom().getrandbits(64)
     maze = MazeGenerator(
         width=config["WIDTH"],
         height=config["HEIGHT"],
@@ -18,7 +22,7 @@ def generate_maze(config: Config) -> MazeGenerator:
         exit=config["EXIT"],
         output_file=config["OUTPUT_FILE"],
         perfect=config["PERFECT"],
-        seed=config.get("SEED"),
+        seed=seed,
     )
     maze.generate()
     maze.write_output()
