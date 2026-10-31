@@ -12,7 +12,7 @@ help:
 	@echo "  make install  - Create .venv; install mazegen and development tools"
 	@echo "  make run      - Run the project with config.txt"
 	@echo "  make debug    - Run the project with Python debugger"
-	@echo "  make clean    - Remove generated caches and build directories"
+	@echo "  make clean    - Remove caches, build directories and maze.txt"
 	@echo "  make lint     - Run flake8 and mypy checks"
 	@echo "  make lint-strict - Run flake8 and mypy in strict mode"
 	@echo "  make build    - Build the mazegen wheel and sdist into dist/"
@@ -41,6 +41,7 @@ clean:
 	find . -path ./.venv -prune -o -type d -name .ruff_cache \
 		-prune -exec rm -rf {} +
 	rm -rf build dist mazegen.egg-info
+	rm -f maze.txt
 
 lint: $(VENV_STAMP)
 	$(PYTHON) -m flake8 .
@@ -50,12 +51,12 @@ lint: $(VENV_STAMP)
 		--ignore-missing-imports \
 		--disallow-untyped-defs \
 		--check-untyped-defs \
-		--exclude='(.venv|build|maze_analyzer.py|output_validator.py)'
+		--exclude='(.venv|build|maze_analyzer.py)'
 
 lint-strict: $(VENV_STAMP)
 	$(PYTHON) -m flake8 .
 	$(PYTHON) -m mypy . --strict \
-		--exclude='(.venv|build|maze_analyzer.py|output_validator.py)'
+		--exclude='(.venv|build|maze_analyzer.py)'
 
 build: $(VENV_STAMP)
 	$(PYTHON) -m build --outdir dist .
