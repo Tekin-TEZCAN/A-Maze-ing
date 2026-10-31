@@ -1,4 +1,26 @@
-"""Read, convert and validate A-Maze-ing configuration files."""
+"""Read, convert and validate A-Maze-ing configuration files.
+
+File format:
+    One ``KEY=VALUE`` pair per line. Empty lines and lines that
+    start with ``#`` are ignored. Spaces around keys and values
+    are trimmed. Keys are case-insensitive (``width`` = ``WIDTH``).
+
+Mandatory keys:
+    WIDTH, HEIGHT    integers from 1 to 1000
+    ENTRY, EXIT      ``x,y`` inside the maze and different
+    OUTPUT_FILE      non-empty path, not the config file itself
+    PERFECT          ``True`` or ``False`` in any case
+
+Optional key:
+    SEED             integer; a random one is chosen when missing
+
+Unknown keys are ignored and a repeated key is an error. With
+``PERFECT=False`` the size must allow two loops, so
+``(WIDTH - 1) * (HEIGHT - 1)`` must be at least 2.
+
+Every problem prints one error line on stderr and stops the
+program with ``sys.exit(1)``, so no traceback is ever shown.
+"""
 
 import os
 import sys
@@ -38,7 +60,15 @@ REQUIRED_KEYS = [
 
 
 def _require_keys(required_keys: list[str], parsed_keys: list[str]) -> None:
-    """Exit with an error when a required key is missing."""
+    """Exit with an error when a required key is missing.
+
+    Args:
+        required_keys: Keys that must be present.
+        parsed_keys: Keys found in the configuration file.
+
+    Raises:
+        SystemExit: If a required key is missing.
+    """
     required = set(required_keys)
     parsed = set(parsed_keys)
 
@@ -51,7 +81,18 @@ def _require_keys(required_keys: list[str], parsed_keys: list[str]) -> None:
 
 
 def _parse_coordinate(name: str, value: str) -> Coordinate:
-    """Convert an ``x,y`` string into an integer coordinate."""
+    """Convert an ``x,y`` string into an integer coordinate.
+
+    Args:
+        name: Key name used in the error message.
+        value: Raw value such as ``"0,0"``.
+
+    Returns:
+        The coordinate as an ``(x, y)`` tuple.
+
+    Raises:
+        ValueError: If the value is not two integers.
+    """
     parts = value.split(",")
     if len(parts) != 2:
         raise ValueError(f"{name} must be in x,y format, got '{value}'")
@@ -64,7 +105,17 @@ def _parse_coordinate(name: str, value: str) -> Coordinate:
 
 
 def _convert_and_validate_values(config_dictionary: RawConfig) -> Config:
-    """Convert raw config strings into a validated typed config."""
+    """Convert raw config strings into a validated typed config.
+
+    Args:
+        config_dictionary: Raw upper-case keys and string values.
+
+    Returns:
+        The typed and validated configuration.
+
+    Raises:
+        SystemExit: If a key is missing or a value is invalid.
+    """
     config_keys = list(config_dictionary.keys())
     _require_keys(REQUIRED_KEYS, config_keys)
 
@@ -126,7 +177,17 @@ def _validate_entry_and_exit(
     entry: Coordinate,
     exit_point: Coordinate,
 ) -> None:
-    """Validate that entry and exit are distinct and in bounds."""
+    """Validate that entry and exit are distinct and in bounds.
+
+    Args:
+        width: Maze width.
+        height: Maze height.
+        entry: Entry coordinate.
+        exit_point: Exit coordinate.
+
+    Raises:
+        SystemExit: If a coordinate is invalid.
+    """
     entry_x, entry_y = entry
     exit_x, exit_y = exit_point
 
@@ -142,7 +203,17 @@ def _validate_entry_and_exit(
 
 
 def parse_config(file_name: str) -> Config:
-    """Read, parse, validate, and return a maze configuration file."""
+    """Read, parse, validate, and return a maze configuration file.
+
+    Args:
+        file_name: Path of the configuration file.
+
+    Returns:
+        The typed and validated configuration.
+
+    Raises:
+        SystemExit: If the file cannot be read or is invalid.
+    """
     try:
         with open(file_name, "r", encoding="utf-8-sig") as file:
             content = file.read()
