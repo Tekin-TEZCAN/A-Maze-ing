@@ -3,7 +3,7 @@
 .PHONY: help install run debug clean lint lint-strict build
 
 
-PY ?= python3
+PY ?= $(shell command -v python3.11 2>/dev/null || echo python3)
 PYTHON = .venv/bin/python
 VENV_STAMP = .venv/.installed
 

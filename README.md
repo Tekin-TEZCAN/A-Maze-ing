@@ -24,7 +24,7 @@ Create a virtual environment and install the editable `mazegen` package plus dev
 make install
 ```
 
-The virtual environment is created with `python3` by default. To use a specific interpreter, pass it with `PY`:
+The virtual environment is created with `python3.11` when it is available, otherwise with `python3`. To use a specific interpreter, pass it with `PY`:
 
 ```bash
 make install PY=python3.11
