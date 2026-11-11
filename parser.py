@@ -124,8 +124,7 @@ def _convert_and_validate_values(config_dictionary: RawConfig) -> Config:
         config["WIDTH"] = int(config_dictionary["WIDTH"])
         config["HEIGHT"] = int(config_dictionary["HEIGHT"])
         config["ENTRY"] = _parse_coordinate(
-            "ENTRY", config_dictionary["ENTRY"]
-        )
+            "ENTRY", config_dictionary["ENTRY"])
         config["EXIT"] = _parse_coordinate("EXIT", config_dictionary["EXIT"])
         config["OUTPUT_FILE"] = config_dictionary["OUTPUT_FILE"]
         perfect = config_dictionary["PERFECT"].lower()
@@ -157,10 +156,7 @@ def _convert_and_validate_values(config_dictionary: RawConfig) -> Config:
     if not config["OUTPUT_FILE"]:
         print("Error: OUTPUT_FILE cannot be empty", file=sys.stderr)
         sys.exit(1)
-    maximum_loops = (
-        (config["WIDTH"] - 1)
-        * (config["HEIGHT"] - 1)
-    )
+    maximum_loops = ((config["WIDTH"] - 1) * (config["HEIGHT"] - 1))
     if not config["PERFECT"] and maximum_loops < 2:
         print(
             "Error: maze dimensions cannot provide two loops when "
